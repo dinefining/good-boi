@@ -38,7 +38,7 @@
 		4CAEDA15B94D6B98F8AF945F /* vendor */ = {isa = PBXFileReference; lastKnownFileType = folder; name = vendor; path = ../vendor; sourceTree = SOURCE_ROOT; };
 		4CAEDA15B94D6B98F8AF9450 /* assets */ = {isa = PBXFileReference; lastKnownFileType = folder; name = assets; path = ../assets; sourceTree = SOURCE_ROOT; };
 		EDB663E2F8B224C03DC7E0C1 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; name = README.md; path = ../README.md; sourceTree = SOURCE_ROOT; };
-		592C2DC3EC6981B318934111 /* Good Boy.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Good Boy.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		592C2DC3EC6981B318934111 /* Good Boi.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Good Boi.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -68,7 +68,7 @@
 		AB8F6D0DFD640CA7410F6FA7 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				592C2DC3EC6981B318934111 /* Good Boy.app */,
+				592C2DC3EC6981B318934111 /* Good Boi.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -115,7 +115,7 @@
 			);
 			name = GoodBoy;
 			productName = GoodBoy;
-			productReference = 592C2DC3EC6981B318934111 /* Good Boy.app */;
+			productReference = 592C2DC3EC6981B318934111 /* Good Boi.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -238,7 +238,7 @@
 				);
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "info.ravipopat.goodboy";
-				PRODUCT_NAME = "Good Boy";
+				PRODUCT_NAME = "Good Boi";
 			};
 			name = Debug;
 		};
@@ -260,7 +260,7 @@
 				);
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "info.ravipopat.goodboy";
-				PRODUCT_NAME = "Good Boy";
+				PRODUCT_NAME = "Good Boi";
 			};
 			name = Release;
 		};

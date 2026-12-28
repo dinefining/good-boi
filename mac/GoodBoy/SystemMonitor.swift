@@ -1,7 +1,7 @@
 import AppKit
 import IOKit.ps
 
-/// Watches the things that should slow Good Boy down or stop it: sleep, the
+/// Watches the things that should slow Good Boi down or stop it: sleep, the
 /// screensaver, the lock screen, user switching, battery, Low Power Mode and heat.
 final class SystemMonitor {
     var onChange: (() -> Void)?

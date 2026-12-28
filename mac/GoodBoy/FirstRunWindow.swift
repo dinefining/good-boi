@@ -1,6 +1,6 @@
 import AppKit
 
-/// Shown once: a live preview, two short lines and a Start button.
+/// Shown once: a live preview, a few short lines and a Start button.
 final class FirstRunWindow: NSObject, NSWindowDelegate {
     private let window: NSWindow
     private let preview: SceneView
@@ -21,20 +21,19 @@ final class FirstRunWindow: NSObject, NSWindowDelegate {
         window.isReleasedWhenClosed = false
         window.delegate = self
 
-        let title = NSTextField(labelWithString: "Good Boy")
+        let title = NSTextField(labelWithString: "Good Boi")
         title.font = .systemFont(ofSize: 26, weight: .semibold)
-        let line = Self.text("A golden retriever lives on your desktop now. Move the cursor and he runs to wherever you point. Leave him be and he finds things to do.", .labelColor)
-        let battery = Self.text("On battery the meadow draws fewer frames, and it stops completely when windows cover the desktop. You will find it in the menu bar.", .secondaryLabelColor)
+        let line = Self.text("He doesn't know what a cursor is.\nHe only knows it moved, and that he should be there.\n\nWho's a good boi?", .labelColor)
         let button = NSButton(title: "Start", target: self, action: #selector(start))
         button.bezelStyle = .rounded
         button.controlSize = .large
         button.keyEquivalent = "\r"
 
-        let words = NSStackView(views: [title, line, battery, button])
+        let words = NSStackView(views: [title, line, button])
         words.orientation = .vertical
         words.alignment = .centerX
         words.spacing = 10
-        words.setCustomSpacing(18, after: battery)
+        words.setCustomSpacing(20, after: line)
         words.edgeInsets = NSEdgeInsets(top: 20, left: 44, bottom: 24, right: 44)
 
         let content = NSView()

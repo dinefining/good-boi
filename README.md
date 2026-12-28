@@ -1,22 +1,22 @@
-# Good Boy
+# Good Boi
 
 A golden retriever in a painted meadow that lives on your Mac desktop. He runs to your cursor, watches the butterflies, sits, rolls and naps, and the light follows your time of day.
 
 A [Maybe Machine](https://maybemachines.com) by [Ravi Popat](https://ravipopat.info).
 
-![Good Boy](og.png)
+![Good Boi](og.png)
 
 ## Mac wallpaper
 
-Needs macOS 14 or later. Download `Good-Boy-app.zip` from [Releases](https://github.com/dinefining/good-boy/releases), unzip it and move Good Boy to Applications. The first time, macOS will ask you to allow it in System Settings, Privacy & Security.
+Needs macOS 14 or later. Download `Good-Boi-app.zip` from [Releases](https://github.com/dinefining/good-boi/releases), unzip it and move Good Boi to Applications. The first time, macOS will ask you to allow it in System Settings, Privacy & Security.
 
 To build it yourself, run `mac/build.sh` or open `mac/GoodBoy.xcodeproj` in Xcode.
 
-Good Boy sits behind your windows and icons, with a small dog in the menu bar for light, quality and power saving. It draws less on battery and stops when the desktop is covered.
+Good Boi sits behind your windows and icons, with a small dog in the menu bar for light, quality and power saving. It draws less on battery and stops when the desktop is covered.
 
 ## In the browser
 
-[dinefining.github.io/good-boy](https://dinefining.github.io/good-boy/)
+[dinefining.github.io/good-boi](https://dinefining.github.io/good-boi/)
 
 Plain JavaScript with no build step. To run it locally, start `python3 -m http.server` in this folder and open `http://localhost:8000`.
 
