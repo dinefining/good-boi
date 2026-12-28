@@ -1,0 +1,291 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		C494F13316CEAFC3F5E2198A /* FirstRunWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFAE1D1993F353B95AF031EB /* FirstRunWindow.swift */; };
+		A99AF901D01862094738D65E /* GoodBoyApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B511E1520C0F5A2F309C29A /* GoodBoyApp.swift */; };
+		F209C9FF0BD97D3C41A7A73B /* SceneView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BD56D81192AE73DB274887C /* SceneView.swift */; };
+		5A5604341D7B20CDFD308EB6 /* Settings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C715015EF0DD5B48BB41B5D /* Settings.swift */; };
+		0E2C38DA377B0749E6041017 /* StatusMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = 389C4E9F564AFE85873DC9A6 /* StatusMenu.swift */; };
+		9D97BE441A658EFA3B94BB3A /* SystemMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 234B90E82AB6386CE4D69ABE /* SystemMonitor.swift */; };
+		0B2A0E002527260D640FE774 /* WallpaperController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 624BBF6D372002151EB40D0F /* WallpaperController.swift */; };
+		BD0F30CF490D518E40A3C060 /* WallpaperWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82313C850DEE179C4AB014FB /* WallpaperWindow.swift */; };
+		934352042941A14799FFF5A5 /* GoodBoy.icns in Resources */ = {isa = PBXBuildFile; fileRef = E220A6990AD85632D9F788DB /* GoodBoy.icns */; };
+		AE8D2DAE99CFB612FEEAA956 /* index.html in Resources */ = {isa = PBXBuildFile; fileRef = 4CAEDA15B94D6B98F8AF945D /* index.html */; };
+		AE8D2DAE99CFB612FEEAA957 /* js in Resources */ = {isa = PBXBuildFile; fileRef = 4CAEDA15B94D6B98F8AF945E /* js */; };
+		AE8D2DAE99CFB612FEEAA958 /* vendor in Resources */ = {isa = PBXBuildFile; fileRef = 4CAEDA15B94D6B98F8AF945F /* vendor */; };
+		AE8D2DAE99CFB612FEEAA959 /* assets in Resources */ = {isa = PBXBuildFile; fileRef = 4CAEDA15B94D6B98F8AF9450 /* assets */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		CFAE1D1993F353B95AF031EB /* FirstRunWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirstRunWindow.swift; sourceTree = "<group>"; };
+		1B511E1520C0F5A2F309C29A /* GoodBoyApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoodBoyApp.swift; sourceTree = "<group>"; };
+		5BD56D81192AE73DB274887C /* SceneView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneView.swift; sourceTree = "<group>"; };
+		7C715015EF0DD5B48BB41B5D /* Settings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Settings.swift; sourceTree = "<group>"; };
+		389C4E9F564AFE85873DC9A6 /* StatusMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusMenu.swift; sourceTree = "<group>"; };
+		234B90E82AB6386CE4D69ABE /* SystemMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemMonitor.swift; sourceTree = "<group>"; };
+		624BBF6D372002151EB40D0F /* WallpaperController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WallpaperController.swift; sourceTree = "<group>"; };
+		82313C850DEE179C4AB014FB /* WallpaperWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WallpaperWindow.swift; sourceTree = "<group>"; };
+		E220A6990AD85632D9F788DB /* GoodBoy.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = GoodBoy.icns; sourceTree = "<group>"; };
+		ECF0E6BD929DF815DCC81B7C /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		4CAEDA15B94D6B98F8AF945D /* index.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; name = index.html; path = ../index.html; sourceTree = SOURCE_ROOT; };
+		4CAEDA15B94D6B98F8AF945E /* js */ = {isa = PBXFileReference; lastKnownFileType = folder; name = js; path = ../js; sourceTree = SOURCE_ROOT; };
+		4CAEDA15B94D6B98F8AF945F /* vendor */ = {isa = PBXFileReference; lastKnownFileType = folder; name = vendor; path = ../vendor; sourceTree = SOURCE_ROOT; };
+		4CAEDA15B94D6B98F8AF9450 /* assets */ = {isa = PBXFileReference; lastKnownFileType = folder; name = assets; path = ../assets; sourceTree = SOURCE_ROOT; };
+		EDB663E2F8B224C03DC7E0C1 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; name = README.md; path = ../README.md; sourceTree = SOURCE_ROOT; };
+		592C2DC3EC6981B318934111 /* Good Boy.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Good Boy.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		5BB4589CDFE81197FBD8619D /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		E3951BA596E8AE12ECFF0AE1 = {
+			isa = PBXGroup;
+			children = (
+				EDB663E2F8B224C03DC7E0C1 /* README.md */,
+				6C9262ABDE1BE462310FB588 /* GoodBoy */,
+				4CAEDA15B94D6B98F8AF945D /* index.html */,
+				4CAEDA15B94D6B98F8AF945E /* js */,
+				4CAEDA15B94D6B98F8AF945F /* vendor */,
+				4CAEDA15B94D6B98F8AF9450 /* assets */,
+				AB8F6D0DFD640CA7410F6FA7 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		AB8F6D0DFD640CA7410F6FA7 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				592C2DC3EC6981B318934111 /* Good Boy.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		6C9262ABDE1BE462310FB588 /* GoodBoy */ = {
+			isa = PBXGroup;
+			children = (
+				CFAE1D1993F353B95AF031EB /* FirstRunWindow.swift */,
+				1B511E1520C0F5A2F309C29A /* GoodBoyApp.swift */,
+				5BD56D81192AE73DB274887C /* SceneView.swift */,
+				7C715015EF0DD5B48BB41B5D /* Settings.swift */,
+				389C4E9F564AFE85873DC9A6 /* StatusMenu.swift */,
+				234B90E82AB6386CE4D69ABE /* SystemMonitor.swift */,
+				624BBF6D372002151EB40D0F /* WallpaperController.swift */,
+				82313C850DEE179C4AB014FB /* WallpaperWindow.swift */,
+				24E3CEF859D551A6840AD000 /* Resources */,
+				ECF0E6BD929DF815DCC81B7C /* Info.plist */,
+			);
+			path = GoodBoy;
+			sourceTree = "<group>";
+		};
+		24E3CEF859D551A6840AD000 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				E220A6990AD85632D9F788DB /* GoodBoy.icns */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		FC2D1C465F4374767ADD79B7 /* GoodBoy */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AA6BE74ECADC46A3A7018262 /* Build configuration list for PBXNativeTarget "GoodBoy" */;
+			buildPhases = (
+				C2BAA80DA75DF7692814CF36 /* Sources */,
+				5BB4589CDFE81197FBD8619D /* Frameworks */,
+				D207185794BEE708F7C0FD61 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = GoodBoy;
+			productName = GoodBoy;
+			productReference = 592C2DC3EC6981B318934111 /* Good Boy.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		C695606B316822C2B269AA1D /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1500;
+				LastUpgradeCheck = 1500;
+				TargetAttributes = {
+					FC2D1C465F4374767ADD79B7 = {
+						CreatedOnToolsVersion = 15.0;
+					};
+				};
+			};
+			buildConfigurationList = 8DCACF27A36A686059E9737A /* Build configuration list for PBXProject "GoodBoy" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = E3951BA596E8AE12ECFF0AE1;
+			productRefGroup = AB8F6D0DFD640CA7410F6FA7 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				FC2D1C465F4374767ADD79B7 /* GoodBoy */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		D207185794BEE708F7C0FD61 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				934352042941A14799FFF5A5 /* GoodBoy.icns in Resources */,
+				AE8D2DAE99CFB612FEEAA956 /* index.html in Resources */,
+				AE8D2DAE99CFB612FEEAA957 /* js in Resources */,
+				AE8D2DAE99CFB612FEEAA958 /* vendor in Resources */,
+				AE8D2DAE99CFB612FEEAA959 /* assets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		C2BAA80DA75DF7692814CF36 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C494F13316CEAFC3F5E2198A /* FirstRunWindow.swift in Sources */,
+				A99AF901D01862094738D65E /* GoodBoyApp.swift in Sources */,
+				F209C9FF0BD97D3C41A7A73B /* SceneView.swift in Sources */,
+				5A5604341D7B20CDFD308EB6 /* Settings.swift in Sources */,
+				0E2C38DA377B0749E6041017 /* StatusMenu.swift in Sources */,
+				9D97BE441A658EFA3B94BB3A /* SystemMonitor.swift in Sources */,
+				0B2A0E002527260D640FE774 /* WallpaperController.swift in Sources */,
+				BD0F30CF490D518E40A3C060 /* WallpaperWindow.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		FD9F1C01C80727FE3FA1783F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		151DE14D1338DAEB23369A4D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		8EC52A2AD82D7297CD1BDA8F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_HARDENED_RUNTIME = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = GoodBoy/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "info.ravipopat.goodboy";
+				PRODUCT_NAME = "Good Boy";
+			};
+			name = Debug;
+		};
+		05A16B3E4D4ED48D5116CBED /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_HARDENED_RUNTIME = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = GoodBoy/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "info.ravipopat.goodboy";
+				PRODUCT_NAME = "Good Boy";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		8DCACF27A36A686059E9737A /* Build configuration list for PBXProject "GoodBoy" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FD9F1C01C80727FE3FA1783F /* Debug */,
+				151DE14D1338DAEB23369A4D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AA6BE74ECADC46A3A7018262 /* Build configuration list for PBXNativeTarget "GoodBoy" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8EC52A2AD82D7297CD1BDA8F /* Debug */,
+				05A16B3E4D4ED48D5116CBED /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = C695606B316822C2B269AA1D /* Project object */;
+}
