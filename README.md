@@ -10,7 +10,7 @@ A [Maybe Machine](https://maybemachines.com) by [Ravi Popat](https://ravipopat.i
 
 Needs macOS 14 or later. Download `Good-Boi-app.zip` from [Releases](https://github.com/dinefining/good-boi/releases), unzip it and move Good Boi to Applications. The first time, macOS will ask you to allow it in System Settings, Privacy & Security.
 
-To build it yourself, run `mac/build.sh` or open `mac/GoodBoy.xcodeproj` in Xcode.
+To build it yourself, run `mac/build.sh` or open `mac/GoodBoi.xcodeproj` in Xcode.
 
 Good Boi sits behind your windows and icons, with a small dog in the menu bar for light, quality and power saving. It draws less on battery and stops when the desktop is covered.
 
