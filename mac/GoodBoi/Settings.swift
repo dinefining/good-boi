@@ -54,9 +54,9 @@ final class Settings {
         get { store.bool(forKey: "allDisplays") }
         set { store.set(newValue, forKey: "allDisplays"); changed() }
     }
-    var light: Light {
-        get { Light(rawValue: store.string(forKey: "light") ?? "") ?? .auto }
-        set { if newValue != light { store.set(newValue.rawValue, forKey: "light"); changed() } }
+    /// Not saved: every launch starts with the light following the time of day, like the web page.
+    var light: Light = .auto {
+        didSet { if light != oldValue { changed() } }
     }
     var quality: Quality {
         get { Quality(rawValue: store.string(forKey: "quality") ?? "") ?? .auto }
