@@ -243,7 +243,7 @@ else{
   setPowerMode(m){saver=m=='saver';fit()},
   setTierDrop(n){drop=n|0;fit()},
   setLight(m){if(!MODES.includes(m)||m==mode)return;mode=m;showSun();lt0=-9}};
- if(Q.has('preview')){const W8=[[.7,.8],[.3,.72],[.6,.9],[.35,.85]];let i=0;const go=()=>{const q=W8[i++%4];meadow.setPointer(q[0]*innerWidth,q[1]*innerHeight)};setTimeout(go,1500);setInterval(go,7000)}
+ if(Q.has('preview')){const W8=[[.72,.8],[.6,.9],[.84,.86],[.64,.74]];let i=0;const go=()=>{const q=W8[i++%4];meadow.setPointer(q[0]*innerWidth,q[1]*innerHeight)};setTimeout(go,1500);setInterval(go,7000)}
  tick(1/60);wake();requestAnimationFrame(()=>tell('ready'))}
 
 document.querySelectorAll('[data-do]').forEach(b=>b.onclick=()=>{const n=b.dataset.do;if(n=='fly'){flush();mind.ecd=.6;return}mouse=null;off()?home():tp.set(d.x,0,d.z);mind.seat=[tp.x,tp.z];mind.ask(n)});

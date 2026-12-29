@@ -13,7 +13,7 @@ done
 lipo -create build/arm64 build/x86_64 -output "$IN/MacOS/Good Boi"
 rm build/arm64 build/x86_64
 cp GoodBoi/Resources/GoodBoi.icns "$IN/Resources/"
-cp -R ../index.html ../js ../vendor ../assets "$IN/Resources/"
+cp -R ../index.html ../js ../vendor ../assets ../fonts "$IN/Resources/"
 sed -e 's/$(EXECUTABLE_NAME)/Good Boi/' -e 's/$(PRODUCT_NAME)/Good Boi/' \
   -e 's/$(PRODUCT_BUNDLE_IDENTIFIER)/info.ravipopat.goodboi/' -e 's/$(MARKETING_VERSION)/1.0/' \
   -e 's/$(CURRENT_PROJECT_VERSION)/1/' -e 's/$(MACOSX_DEPLOYMENT_TARGET)/14.0/' \

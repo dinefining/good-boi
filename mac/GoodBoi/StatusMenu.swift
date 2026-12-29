@@ -52,6 +52,7 @@ final class StatusMenu: NSObject, NSMenuDelegate, NSWindowDelegate {
         add(menu, "Show on All Displays", #selector(toggleDisplays), on: settings.allDisplays)
         add(menu, "Launch at Login", #selector(toggleLogin), on: SMAppService.mainApp.status == .enabled)
         add(menu, "Open in a Window", #selector(openWindow))
+        add(menu, "Use as Your New Tab…", #selector(openLink)).representedObject = Self.page + "?setup"
         menu.addItem(.separator())
 
         let about = submenu(menu, "About Good Boi")
@@ -146,7 +147,8 @@ final class StatusMenu: NSObject, NSMenuDelegate, NSWindowDelegate {
     }
 
     private static let home = "https://github.com/dinefining/good-boi"
-    /// The same links and pictures as the top right corner of the web page.
+    static let page = "https://dinefining.github.io/good-boi/"
+    /// The same links and pictures as the bottom right corner of the web page.
     private static let links: [(title: String, address: String, glyph: String)] = [
         ("A Maybe Machine", "https://maybemachines.com", #"""
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 13 13"><path fill="#000" fill-rule="evenodd" d="M3 2.38V.4Q3 0 3.4 0H4.1Q4.5 0 4.5.4V2H8.5V.4Q8.500 0 8.900 0H9.600Q10 0 10 .4V2.380A3 3 0 0 1 11.500 4H12A1 1 0 0 1 13 5V7A1 1 0 0 1 12 8H11.500A3.200 3.200 0 0 1 8.500 10H4.500A3.200 3.200 0 0 1 1.500 8H1A1 1 0 0 1 0 7V5A1 1 0 0 1 1 4H1.500A3 3 0 0 1 3 2.380ZM1 11.500H12A1 1 0 0 1 13 12.500V13H0V12.500A1 1 0 0 1 1 11.500ZM3 4.75a.75 .75 0 0 1 1.5 0v1.0a.75 .75 0 0 1-1.5 0zM8.5 4.75a.75 .75 0 0 1 1.5 0v1.0a.75 .75 0 0 1-1.5 0zM5.25 7.5h2.5a.75 .75 0 0 1 0 1.5h-2.5a.75 .75 0 0 1 0-1.5z"/></svg>

@@ -20,6 +20,7 @@
 		AE8D2DAE99CFB612FEEAA957 /* js in Resources */ = {isa = PBXBuildFile; fileRef = 4CAEDA15B94D6B98F8AF945E /* js */; };
 		AE8D2DAE99CFB612FEEAA958 /* vendor in Resources */ = {isa = PBXBuildFile; fileRef = 4CAEDA15B94D6B98F8AF945F /* vendor */; };
 		AE8D2DAE99CFB612FEEAA959 /* assets in Resources */ = {isa = PBXBuildFile; fileRef = 4CAEDA15B94D6B98F8AF9450 /* assets */; };
+		AE8D2DAE99CFB612FEEAA95A /* fonts in Resources */ = {isa = PBXBuildFile; fileRef = 4CAEDA15B94D6B98F8AF9451 /* fonts */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -37,6 +38,7 @@
 		4CAEDA15B94D6B98F8AF945E /* js */ = {isa = PBXFileReference; lastKnownFileType = folder; name = js; path = ../js; sourceTree = SOURCE_ROOT; };
 		4CAEDA15B94D6B98F8AF945F /* vendor */ = {isa = PBXFileReference; lastKnownFileType = folder; name = vendor; path = ../vendor; sourceTree = SOURCE_ROOT; };
 		4CAEDA15B94D6B98F8AF9450 /* assets */ = {isa = PBXFileReference; lastKnownFileType = folder; name = assets; path = ../assets; sourceTree = SOURCE_ROOT; };
+		4CAEDA15B94D6B98F8AF9451 /* fonts */ = {isa = PBXFileReference; lastKnownFileType = folder; name = fonts; path = ../fonts; sourceTree = SOURCE_ROOT; };
 		EDB663E2F8B224C03DC7E0C1 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; name = README.md; path = ../README.md; sourceTree = SOURCE_ROOT; };
 		592C2DC3EC6981B318934111 /* Good Boi.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Good Boi.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -61,6 +63,7 @@
 				4CAEDA15B94D6B98F8AF945E /* js */,
 				4CAEDA15B94D6B98F8AF945F /* vendor */,
 				4CAEDA15B94D6B98F8AF9450 /* assets */,
+				4CAEDA15B94D6B98F8AF9451 /* fonts */,
 				AB8F6D0DFD640CA7410F6FA7 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -161,6 +164,7 @@
 				AE8D2DAE99CFB612FEEAA957 /* js in Resources */,
 				AE8D2DAE99CFB612FEEAA958 /* vendor in Resources */,
 				AE8D2DAE99CFB612FEEAA959 /* assets in Resources */,
+				AE8D2DAE99CFB612FEEAA95A /* fonts in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -135,5 +135,5 @@ $('#hint').textContent=`Tab to indent · ${mod} Enter to tick · Esc to close`;
 // the extension opens new tabs with ?newtab: no introduction there, and the list is ready
 if(isNewTab&&!ui.intro){ui.intro=true;saveUI()}
 render();
-if(!phone&&!ui.intro&&!html.classList.contains('app')&&!html.classList.contains('mac'))showIntro(false);
+if(!phone&&!html.classList.contains('app')&&!html.classList.contains('mac')){if(Q.has('setup'))showIntro(true);else if(!ui.intro)showIntro(false)}
 apply();
