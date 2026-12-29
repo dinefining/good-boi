@@ -25,14 +25,14 @@ const sunAt=D=>{const y=D.getFullYear(),o=m=>-new Date(y,m,1).getTimezoneOffset(
 const lightAt=(t,D)=>{const[a,b]=sunAt(D),K=[[a-1.3,'night'],[a-.35,'dawn'],[a+.55,'rise'],[a+1.9,'day'],[b-1.9,'day'],[b-.75,'gold'],[b+.05,'set'],[b+.55,'dusk'],[b+1.4,'night']];if(t<=K[0][0]||t>=K[8][0])return HOUR.night;let i=0;while(t>K[i+1][0])i++;let q=(t-K[i][0])/(K[i+1][0]-K[i][0]);q=q*q*(3-2*q);const A=HOUR[K[i][1]],B=HOUR[K[i+1][1]];return A.map((x,n)=>x+(B[n]-x)*q)};
 // the light follows the clock, or stays at the hour picked with the icon
 const MODES=['auto','dawn','day','set','night'],SAYS={auto:'Light follows the time of day',dawn:'Always dawn',day:'Always daytime',set:'Always sunset',night:'Always night'};
-const tell=m=>NATIVE?.postMessage(m);let mode='auto',step=-1,fixed=Q.has('time')?+Q.get('time'):null,cur=null,want=null,lt0=-9,ck=0;try{const m=localStorage.getItem('meadow-light');mode=m=='off'?'day':MODES.includes(m)?m:'auto'}catch{}
+const tell=m=>NATIVE?.postMessage(m);let mode='auto',step=-1,fixed=Q.has('time')?+Q.get('time'):null,cur=null,want=null,lt0=-9,ck=0; // every visit starts with the light following the time of day
 const sunB=document.getElementById('sun'),hourNow=D=>fixed??D.getHours()+D.getMinutes()/60+D.getSeconds()/3600;
 function shine(dt){ck+=dt;if(!want||ck-lt0>1){lt0=ck;const D=new Date,t=hourNow(D);want=mode=='auto'?lightAt(t,D):HOUR[mode];}
  const k=cur?1-Math.exp(-dt*1.6):1;cur=cur?cur.map((x,i)=>x+(want[i]-x)*k):want.slice();let i=0;const L=LIGHT,v=o=>{o.fromArray(cur,i);i+=o.isVector4?4:3};L.sk.value.forEach(v);L.cp.value.forEach(v);for(const n of['mS','mL','dS','dL','mH','sg'])v(L[n].value);for(const n of['mQ','dk','sT','mN','mK'])L[n].value=cur[i++];if(L.mK.value<.002)L.mK.value=0;
  // shade on him is as deep as shade on the grass at this hour
  for(const[a,b]of[['x',.70],['y',.75],['z',.82]])L.gS.value[a]=b*Math.pow(min(1,L.mS.value[a]/L.mL.value[a]),.25)}
 const showSun=()=>{sunB.setAttribute('aria-label',SAYS[mode]);for(const g of sunB.querySelectorAll('g'))g.style.opacity=g.dataset.s==mode?1:0};showSun();
-sunB.onclick=()=>{mode=MODES[(MODES.indexOf(mode)+1)%MODES.length];fixed=Q.has('time')?+Q.get('time'):null;try{localStorage.setItem('meadow-light',mode)}catch{}showSun();lt0=-9};
+sunB.onclick=()=>{mode=MODES[(MODES.indexOf(mode)+1)%MODES.length];fixed=Q.has('time')?+Q.get('time'):null;showSun();lt0=-9};
 // T steps through the day, to look at the light without waiting for it
 addEventListener('keydown',e=>{if(e.key!='t'&&e.key!='T'||e.metaKey||e.ctrlKey)return;const[a,b]=sunAt(new Date),S=[a-.35,a+.55,12.5,b-.75,b+.05,b+.55,b+3,null];step=(step+1)%S.length;fixed=S[step];mode='auto';showSun();lt0=-9});
 // ---- shared numbers
