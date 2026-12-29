@@ -108,7 +108,7 @@ final class FirstRunWindow: NSObject, NSWindowDelegate {
     @objc private func start() { window.close() }
 
     @objc private func openBrowser() {
-        if let url = URL(string: StatusMenu.page + "?setup") { NSWorkspace.shared.open(url) }
+        if let url = URL(string: StatusMenu.page) { NSWorkspace.shared.open(url) }
     }
 
     // Closing the window counts as starting, so nobody ends up with nothing.

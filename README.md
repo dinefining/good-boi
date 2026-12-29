@@ -1,22 +1,19 @@
-![Good Boi: a dog in every new tab, or on your Mac desktop](og.png)
+![Good Boi: a dog in your browser, or on your Mac desktop](og.png)
 
-A golden retriever in a painted meadow who runs to your cursor, watches the butterflies, sits, rolls and naps, while the light follows your time of day.
+A golden retriever in a painted meadow who runs to your cursor, watches the butterflies, sits, rolls and naps, while the light follows your time of day, or your mood.
 
 A [Maybe Machine](https://maybemachines.com) by [Ravi Popat](https://ravipopat.info).
 
 ## Two ways to have him
 
-**Good Boi in every new tab.** The meadow in every new tab, with a small to-do list for your day.
+**In your browser.** [Open Good Boi](https://dinefining.github.io/good-boi/) and keep a small to-do list beside him. It stays in your browser, even after you close it. Pin the tab to keep him close: right-click the tab and choose Pin.
 
-- Chrome, Firefox and Edge: install the Good Boi extension (coming soon to their stores).
-- Safari: open Settings, General. Set New tabs open with to Homepage, and set the Homepage to `https://dinefining.github.io/good-boi/`.
-
-**Good Boi on your desktop.** A Mac wallpaper that sits behind your windows and icons, with a small dog in the menu bar for light, quality and power saving. It draws less on battery and stops when the desktop is covered.
+**On your desktop.** A Mac wallpaper that sits behind your windows and icons, with a small dog in the menu bar for light, quality and power saving. It draws less on battery and stops when the desktop is covered.
 
 - Needs macOS 14 or later. [Download Good-Boi-app.zip](https://github.com/dinefining/good-boi/releases/latest/download/Good-Boi-app.zip), unzip it and move Good Boi to Applications.
 - It isn't notarised by Apple, so the first time macOS will ask you to allow it in System Settings, Privacy & Security.
 
-Or just [visit him in your browser](https://dinefining.github.io/good-boi/).
+If you like him, you can [buy him a treat](https://ko-fi.com/dinefining).
 
 ## Privacy
 
@@ -26,7 +23,6 @@ Good Boi collects nothing. There are no accounts, no analytics and no tracking. 
 
 - **Browser:** plain JavaScript with no build step. Start `python3 -m http.server` in this folder and open `http://localhost:8000`.
 - **Mac app:** run `mac/build.sh`, or open `mac/GoodBoi.xcodeproj` in Xcode.
-- **New tab extension:** run `extension/pack.sh` to make the zip for the extension stores. The store listing notes are in `extension/STORE.md`.
 
 ## Credits
 

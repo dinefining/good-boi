@@ -52,7 +52,7 @@ final class StatusMenu: NSObject, NSMenuDelegate, NSWindowDelegate {
         add(menu, "Show on All Displays", #selector(toggleDisplays), on: settings.allDisplays)
         add(menu, "Launch at Login", #selector(toggleLogin), on: SMAppService.mainApp.status == .enabled)
         add(menu, "Open in a Window", #selector(openWindow))
-        add(menu, "Use as Your New Tab…", #selector(openLink)).representedObject = Self.page + "?setup"
+        add(menu, "Open in Browser", #selector(openLink)).representedObject = Self.page
         menu.addItem(.separator())
 
         let about = submenu(menu, "About Good Boi")
@@ -66,6 +66,8 @@ final class StatusMenu: NSObject, NSMenuDelegate, NSWindowDelegate {
         }
         about.addItem(.separator())
         add(about, "Credits", #selector(openLink)).representedObject = Self.home + "#credits"
+        add(menu, "Buy Him a Treat…", #selector(openLink)).representedObject = Self.treat
+        menu.addItem(.separator())
         add(menu, "Quit Good Boi", #selector(quit), key: "q")
     }
 
@@ -148,16 +150,17 @@ final class StatusMenu: NSObject, NSMenuDelegate, NSWindowDelegate {
 
     private static let home = "https://github.com/dinefining/good-boi"
     static let page = "https://dinefining.github.io/good-boi/"
+    private static let treat = "https://ko-fi.com/dinefining"
     /// The same links and pictures as the bottom right corner of the web page.
     private static let links: [(title: String, address: String, glyph: String)] = [
-        ("A Maybe Machine", "https://maybemachines.com", #"""
+        ("GitHub", home, #"""
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path fill="#000" fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        """#),
+        ("Maybe Machines", "https://maybemachines.com", #"""
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 13 13"><path fill="#000" fill-rule="evenodd" d="M3 2.38V.4Q3 0 3.4 0H4.1Q4.5 0 4.5.4V2H8.5V.4Q8.500 0 8.900 0H9.600Q10 0 10 .4V2.380A3 3 0 0 1 11.500 4H12A1 1 0 0 1 13 5V7A1 1 0 0 1 12 8H11.500A3.200 3.200 0 0 1 8.500 10H4.500A3.200 3.200 0 0 1 1.500 8H1A1 1 0 0 1 0 7V5A1 1 0 0 1 1 4H1.500A3 3 0 0 1 3 2.380ZM1 11.500H12A1 1 0 0 1 13 12.500V13H0V12.500A1 1 0 0 1 1 11.500ZM3 4.75a.75 .75 0 0 1 1.5 0v1.0a.75 .75 0 0 1-1.5 0zM8.5 4.75a.75 .75 0 0 1 1.5 0v1.0a.75 .75 0 0 1-1.5 0zM5.25 7.5h2.5a.75 .75 0 0 1 0 1.5h-2.5a.75 .75 0 0 1 0-1.5z"/></svg>
         """#),
         ("Ravi Popat", "https://ravipopat.info", #"""
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 13 13"><path fill="#000" fill-rule="evenodd" d="M6.500 0a6.500 6.500 0 0 1 0 13a6.500 6.500 0 0 1 0-13zM3.5 3.75a.75 .75 0 0 1 1.5 0v1.0a.75 .75 0 0 1-1.5 0zM8 3.75a.75 .75 0 0 1 1.5 0v1.0a.75 .75 0 0 1-1.5 0zM2.938 9.042A4.75 4.75 0 0 0 10.062 9.042A.75 .75 0 0 0 8.938 8.050A3.25 3.25 0 0 1 4.062 8.050A.75 .75 0 0 0 2.938 9.042Z"/></svg>
-        """#),
-        ("GitHub", home, #"""
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox=".4 .2 15.2 15.2"><path fill="#000" fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
         """#),
     ]
 

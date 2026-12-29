@@ -1,56 +1,49 @@
-// The To Do list, the first-visit introduction, the corner labels and the phone note.
+// The To Do list, the first-visit introduction, the corner labels, hiding everything, and the phone note.
 // Everything is saved in this browser only (localStorage), shared by every tab, and kept until you delete it.
-const html=document.documentElement,$=s=>document.querySelector(s),Q=new URLSearchParams(location.search);
-const LIST='goodboi.todo.v1',UI='goodboi.ui.v1',NEWTAB='goodboi.newtab';
+const html=document.documentElement,$=s=>document.querySelector(s);
+const LIST='goodboi.todo.v1',UI='goodboi.ui.v1';
 const ROOT='https://dinefining.github.io/good-boi/',DOWNLOAD='https://github.com/dinefining/good-boi/releases/latest/download/Good-Boi-app.zip';
-// Store pages for the new-tab extension. Fill these in once each store has approved it.
-const STORE={chrome:'',firefox:'',edge:''};
 const read=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch{return d}};
 const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const ua=navigator.userAgent,isMac=/Macintosh|Mac OS X/.test(ua),mod=isMac?'⌘':'Ctrl';
-const browser=/Edg\//.test(ua)?'edge':/Firefox\//.test(ua)?'firefox':/Chrome\//.test(ua)?'chrome':/Safari\//.test(ua)?'safari':'other';
 const phone=matchMedia('(pointer:coarse) and (max-width:820px), (max-width:560px)').matches;
-if(Q.has('newtab'))write(NEWTAB,1);
-const isNewTab=Q.has('newtab')||read(NEWTAB,0)==1;
+const scene=html.classList.contains('app')||html.classList.contains('mac'); // the wallpaper and the Mac app show none of this
 if(phone)html.classList.add('phone');
-if(isNewTab)html.classList.add('newtab');
-const ui=Object.assign({open:false,intro:false},read(UI,{}));
+if(!isMac)html.classList.add('notmac'); // the wallpaper is Mac only, so other computers don't get the download icon
+const ui=Object.assign({open:false,intro:false,bare:false},read(UI,{}));
 const saveUI=()=>write(UI,ui);
 
 // ---------- corner labels ----------
 const tip=$('#tip');
 const label=el=>el.getAttribute('aria-label')||'';
-for(const el of document.querySelectorAll('#hud>*')){
- const on=()=>{tip.textContent=label(el);tip.classList.add('on')},off=()=>tip.classList.remove('on');
+for(const el of document.querySelectorAll('#hud>*,#view>*')){
+ const top=!!el.closest('#view');
+ const on=()=>{tip.textContent=label(el);tip.classList.toggle('top',top);tip.classList.add('on')},off=()=>tip.classList.remove('on');
  el.addEventListener('mouseenter',on);el.addEventListener('focus',on);el.addEventListener('mouseleave',off);el.addEventListener('blur',off);
  el.addEventListener('click',()=>setTimeout(()=>{if(tip.classList.contains('on'))tip.textContent=label(el)},0))}
 $('#getmac').href=DOWNLOAD;
-$('#newtabbtn').onclick=()=>{showIntro(true)};
+
+// ---------- hide everything ----------
+const eye=$('#hideui');
+function bare(v){ui.bare=v;saveUI();html.classList.toggle('bare',v);eye.setAttribute('aria-label',v?'Show everything (H)':'Hide everything (H)');if(tip.classList.contains('on')&&tip.classList.contains('top'))tip.textContent=label(eye);if(v&&box.contains(document.activeElement))document.activeElement.blur()}
+eye.onclick=()=>bare(!ui.bare);
+addEventListener('keydown',e=>{if((e.key=='h'||e.key=='H')&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!phone&&!scene&&!e.target.closest?.('input,textarea,[contenteditable]')){e.preventDefault();bare(!ui.bare)}});
 
 // ---------- phone ----------
-// on a phone the corner icons sit on the same line as Copy link
-if(phone)$('#phonerow').append($('#hud'));
+// on a phone the light sits at the end of the title line, and the links on the same line as Copy link
+if(phone){$('#phonetitle').append($('#sun'));$('#phonerow').append($('#hud'))}
 $('#copyme').onclick=async()=>{const b=$('#copyme'),t=b.querySelector('span');
  try{await navigator.clipboard.writeText(ROOT)}catch{const a=document.createElement('textarea');a.value=ROOT;document.body.append(a);a.select();try{document.execCommand('copy')}catch{}a.remove()}
  t.textContent='Copied';setTimeout(()=>t.textContent='Copy link',1600)};
 
 // ---------- introduction ----------
 const intro=$('#intro');
-function showIntro(setup){if(phone)return;intro.hidden=false;html.classList.add('intro');$('#setup').hidden=!setup;if(setup)fillSetup()}
+function showIntro(){if(phone)return;intro.hidden=false;html.classList.add('intro')}
 function hideIntro(){intro.hidden=true;html.classList.remove('intro');ui.intro=true;saveUI();apply()}
 $('#later').onclick=hideIntro;
-$('#setnewtab').onclick=()=>{const url=STORE[browser];if(url){window.open(url,'_blank','noopener');return}fillSetup();$('#setup').hidden=false};
 if(!isMac){$('#desk').innerHTML='Good Boi on your desktop is Mac only for now.'}else $('#desk a').href=DOWNLOAD;
-function fillSetup(){const s=$('#setup .how');
- const T={safari:'In Safari, open <b>Settings › General</b>. Set <b>New tabs open with</b> to <b>Homepage</b>, then paste this page as the <b>Homepage</b>.',
-  chrome:'The Chrome extension is on its way. Until then you can open him when Chrome starts: <b>Settings › On startup › Open a specific page</b>, and paste this page.',
-  edge:'The Edge extension is on its way. Until then you can open him when Edge starts: <b>Settings › Start, home and new tabs › Open these pages</b>, and paste this page.',
-  firefox:'The Firefox extension is on its way. Until then you can make him your homepage: <b>Settings › Home › Homepage and new windows › Custom URLs</b>, and paste this page.',
-  other:'Set this page as your browser’s homepage or new tab page in its settings.'};
- s.innerHTML=T[browser]}
-$('#copylink').onclick=async()=>{try{await navigator.clipboard.writeText(ROOT);$('#copylink').textContent='Copied';setTimeout(()=>$('#copylink').textContent='Copy link',1600)}catch{}};
 // clicking the meadow also closes the introduction, so it never gets in the dog's way
-addEventListener('pointerdown',e=>{if(!intro.hidden&&!e.target.closest('#intro,#hud,#tip'))hideIntro()},true);
+addEventListener('pointerdown',e=>{if(!intro.hidden&&!e.target.closest('#intro,#hud,#view,#tip,#treat'))hideIntro()},true);
 
 // ---------- the list ----------
 const box=$('#todo'),list=$('#items'),head=$('#todohead');
@@ -61,8 +54,7 @@ function remember(){undo.push(snap());if(undo.length>200)undo.shift();redo=[]}
 let saveT=0;const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>write(LIST,items),120)};
 addEventListener('storage',e=>{
  if(e.key==LIST){const at=cur();items=load();render();if(at)place(Math.min(at.i,items.length-1),at.c)}
- if(e.key==UI){Object.assign(ui,read(UI,{}));apply()}
- if(e.key==NEWTAB&&read(NEWTAB,0)==1)html.classList.add('newtab')});
+ if(e.key==UI){Object.assign(ui,read(UI,{}));apply();html.classList.toggle('bare',!!ui.bare&&!phone&&!scene)}});
 
 function render(){list.textContent='';items.forEach((it,i)=>list.append(row(it,i)));empty()}
 function row(it){const r=document.createElement('div');r.className='it'+(it.l?' sub':'')+(it.d?' done':'');
@@ -129,12 +121,11 @@ box.addEventListener('mousedown',()=>{if(all)unselect()});
 box.addEventListener('keydown',e=>e.stopPropagation());
 
 // ---------- open and close ----------
-function apply(){const show=!phone&&(ui.intro||isNewTab)&&intro.hidden;html.classList.toggle('todo',show);html.classList.toggle('open',show&&ui.open);head.setAttribute('aria-expanded',ui.open);box.hidden=!(show&&ui.open)}
+function apply(){const show=!phone&&ui.intro&&intro.hidden;html.classList.toggle('todo',show);html.classList.toggle('open',show&&ui.open);head.setAttribute('aria-expanded',ui.open);box.hidden=!(show&&ui.open)}
 function setOpen(v){ui.open=v;saveUI();apply();if(v)setTimeout(()=>{if(!box.contains(document.activeElement))place(items.length-1)},20)}
 head.onclick=()=>setOpen(!ui.open);
 $('#hint').textContent=`Tab to indent · ${mod} Enter to tick · Esc to close`;
-// the extension opens new tabs with ?newtab: no introduction there, and the list is ready
-if(isNewTab&&!ui.intro){ui.intro=true;saveUI()}
 render();
-if(!phone&&!html.classList.contains('app')&&!html.classList.contains('mac')){if(Q.has('setup'))showIntro(true);else if(!ui.intro)showIntro(false)}
+if(!phone&&!scene&&!ui.intro)showIntro();
+if(!scene&&!phone&&ui.bare)bare(true);
 apply();
