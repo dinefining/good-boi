@@ -230,7 +230,12 @@ else{
  const L=t=>{raf=requestAnimationFrame(L);const gap=t-p,want=calm()?(saver?48:31):(saver?31:14.5);if(gap<want)return;p=t;worst=max(worst,gap);const a=performance.now();tick(min(.05,gap/1000));cost+=(performance.now()-a-cost)*.05;fa++;if(t-ft>1000){fc=Math.round(fa*1000/(t-ft));fa=0;ft=t;w2=worst;worst=0}};
  const wake=()=>{cancelAnimationFrame(raf);raf=0;if(seen&&!document.hidden){p=performance.now()-16;raf=requestAnimationFrame(L)}};
  const SIZE={low:720,medium:900,high:1200,ultra:1600},fit=()=>{const q=Q.has('q')?+Q.get('q'):max(640,(SIZE[pref]||(saver?1000:1200))-drop*250);if(q==HARD)return;const was=min(r.domElement.height,HARD);HARD=q;if(min(r.domElement.height,HARD)!=was)lay()};
- document.addEventListener('visibilitychange',wake);r.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();setTimeout(()=>location.reload(),800)});
+ document.addEventListener('visibilitychange',wake);let parked=false,parkT=0;r.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();if(!parked)setTimeout(()=>location.reload(),800)});
+ // A browser tab left in the background for a minute lets go of the 3D scene to free memory, keeping a still picture,
+ // and quietly starts again when you come back. The wallpaper and the Mac app never do this.
+ if(!Q.has('wallpaper')&&!Q.has('preview')&&location.protocol!='meadow:')document.addEventListener('visibilitychange',()=>{clearTimeout(parkT);
+  if(document.hidden&&!parked)parkT=setTimeout(()=>{try{tick(0);sessionStorage.setItem('goodboi.still',r.domElement.toDataURL('image/jpeg',.82))}catch{}parked=true;r.forceContextLoss()},60000);
+  else if(!document.hidden&&parked)location.reload()});
  window.meadow={
   setPointer(x,y){mouse=[x/innerWidth*2-1,1-y/innerHeight*2];last=now},
   setVisible(v){seen=!!v;wake()},
