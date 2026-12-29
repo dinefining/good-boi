@@ -1,5 +1,5 @@
 // a painter: everything is brush strokes, laid down from far to near
-let W=3200;const H=2000,Q=new URLSearchParams(location.search);
+let W=3200;const H=2000,Q=new URLSearchParams(location.search),FREE=Q.has('seeds'); // ?seeds paints this window's own far tree and bushes and shows their seeds
 const {sin,cos,PI,max,min,abs,hypot,exp,sqrt,floor,pow,atan2}=Math,TAU=PI*2;
 let sd=(+Q.get('seed')||7)*7919+11;const R=()=>(sd=(sd*16807)%2147483647)/2147483647,rr=(a,b)=>a+(b-a)*R(),ga=()=>(R()+R()+R()+R()-2)*.9;
 const cl=(x,a=0,b=1)=>min(b,max(a,x)),mix=(a,b,t)=>a+(b-a)*t,sm=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)};
@@ -68,7 +68,7 @@ function field(s){HEADS.length=0;const ev=[];for(let d=s.far;d>s.near;d*=1-.034)
  for(const a of s.flowers)for(let i=0;i<a.n;i++){const d=pow(R(),a.pw)*(a.d1-a.d0)+a.d0,hw=d*W/2/2500*1.08,x=rr(-hw,hw);if(fb(x*a.q+a.o,d*a.q*1.2+a.o*1.7,3)+(R()-.5)*.14+(a.b?a.b(x,d):0)<a.m)continue;const g=s.dog;if(d<g.d&&d>g.d*.55&&abs(x/d-g.x/g.d)<.13)continue;ev.push([d,3,{...a,x,d,r:a.r*rr(.6,1.35)}])}
  ev.push([s.dog.d,4]);ev.sort((a,b)=>b[0]-a[0]);
  // trees and woods with their own seed look the same on every screen shape; the rest of the field shares one random sequence
- for(const[d,ty,o]of ev){if(ty==1){if(o.soft){const k=D.length;tree(o,s);D.length=k;const q=sd;sd=o.soft;tree({...o,grown:1},s);sd=q}else if(o.seed){const q=sd;sd=o.seed;tree(o,s);sd=q}else tree(o,s);continue}if(ty==2){O={x:0,d,by:0,k:1,h:0,m:0};if(o.seed){const q=sd;sd=o.seed;wood(o,s);sd=q}else wood(o,s);continue}if(ty==3){touch(o,s);continue}if(ty==4)continue;
+ for(const[d,ty,o]of ev){if((ty==1||ty==2)&&FREE)(window.__seeds=window.__seeds||[]).push(sd);if(ty==1){if(o.soft){const k=D.length;tree(o,s);D.length=k;const q=sd;sd=o.soft;tree({...o,grown:1},s);sd=q}else if(o.seed&&!FREE){const q=sd;sd=o.seed;tree(o,s);sd=q}else tree(o,s);continue}if(ty==2){O={x:0,d,by:0,k:1,h:0,m:0};if(o.seed&&!FREE){const q=sd;sd=o.seed;wood(o,s);sd=q}else wood(o,s);continue}if(ty==3){touch(o,s);continue}if(ty==4)continue;
   const k=2500/d,hw=W/2/k*1.06,L=max(24,min(170,.46*k))*K.sz,gap=L*.34/k,n=Math.ceil(hw*2/gap);
   const col=(x,q)=>{const l=s.lt(x,d)+q,u=fb(x*.30+31,d*.36+4,3);let c=ramp(s.grass,l);c=cm(c,s.warm,cl((u-.50)*3.4)*.5*cl(l+.2));c=cm(c,s.cool,cl((.46-u)*3.4)*.42);c=cm(c,s.earth,cl((fb(x*.7+3,d*.8+50,2)-.56)*4)*.45*cl(.8-l));return s.hz(c,d)};
   for(let i=0;i<n;i++){const x=-hw+(i+R())*gap,[px,py]=s.gy(x,d*rr(.98,1.02));if(py>H+200)continue;O={x,d,by:0,k:1,h:0,m:3};const sl=atan2(-(s.h(x+.5,d)-s.h(x-.5,d)),1);two(1,px,py,L*rr(.6,1.5),L*rr(.30,.62),sl+hand(px,py)*.9+ga()*.25,col(x,(R()-.5)*.16),.9,ga()*.25,.02,.02)}
@@ -93,3 +93,4 @@ export const VS=`precision highp float;precision highp int;uniform vec2 wh;unifo
 export const FS=`precision highp float;in vec2 q;flat in vec4 B,A,E;flat in vec2 Z;flat in float G0;layout(location=0)out vec4 o;layout(location=1)out vec4 g;uniform float ps,dry;${NO}void main(){float s=B.w;vec2 P=q*Z,sd=vec2(s*13.7,s*5.3);float w1=n(P/max(9.,Z.y*.85)+sd)-.5,w2=n(P/max(4.,Z.y*.30)+sd*1.7)-.5,u=q.x,v=q.y-B.y*Z.x/Z.y*(u*u-.35);u+=w1*.35;float tp=1.-.28*smoothstep(-.2,1.,u*(fract(s*3.1)>.5?1.:-1.));float r=pow(pow(abs(u),2.6)+pow(abs(v)/tp,2.3),.41)+w1*.55+w2*.30,aa=1.4/(Z.y*ps)+.03+.16*fract(s*7.7)*step(.6,fract(s*2.3)),al=1.-smoothstep(.86-aa,.88+aa,r);if(al<.004)discard;
 if(dry>.01){float t=tooth(gl_FragCoord.xy/ps),pr=1.-smoothstep(.15,1.0,abs(r))*.8-.25*fract(s*4.3);al*=mix(1.,smoothstep(.28,.48,t+pr*.45),dry);}
 vec3 c=mix(A.rgb,E.rgb,smoothstep(.2,.8,.5+w1*1.1+v*.30));c*=1.+w2*.05;float hh=.30+.40*fract(s*9.1)+.30*smoothstep(.45,.85,r)*smoothstep(1.,.8,r)+w2*.45;al*=A.a;o=vec4(clamp(c,0.,1.),1.)*al;g=vec4(hh,E.a,G0,1.)*al;}`;
+if(Q.has('seeds'))addEventListener('load',()=>setTimeout(()=>{const e=document.createElement('pre');e.textContent='seeds '+(window.__seeds||[]).join(' ');e.style.cssText='position:fixed;z-index:9;left:50%;top:40%;transform:translateX(-50%);background:#fffaf0;color:#222;padding:10px 14px;border-radius:6px;font:600 14px monospace;user-select:all';document.body.append(e)},2500));
