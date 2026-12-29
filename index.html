@@ -55,10 +55,10 @@ button.main{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:
 button.quiet{all:unset;cursor:pointer;font:600 15px/1 var(--ui);color:var(--ink);opacity:.75;text-decoration:underline;text-underline-offset:4px}
 button.main:hover{background:#fff}button.quiet:hover{opacity:1}button.main:focus-visible,button.quiet:focus-visible{outline:1px solid var(--ink);outline-offset:3px}
 #phonenote{display:none}
-html.phone #phonenote{display:block;position:fixed;z-index:3;left:22px;right:22px;bottom:64px;color:var(--ink);font:600 17px/1.35 var(--ui);text-shadow:0 1px 3px rgba(15,22,10,.35)}
-html.phone #phonenote p{margin:0 0 16px}
-html.phone::after{content:"";position:fixed;z-index:2;left:0;right:0;bottom:0;height:320px;background:linear-gradient(transparent,rgba(16,22,10,.6));pointer-events:none}
-html.phone #hud{left:16px;right:auto;bottom:18px}
+html.phone #phonenote{display:block;position:fixed;z-index:3;left:22px;right:22px;bottom:30px;color:var(--ink);font:600 17px/1.35 var(--ui);text-shadow:0 1px 3px rgba(15,22,10,.35)}
+html.phone #phonenote h1{margin:0 0 20px;font:400 40px/1 'Freckle Face',var(--ui)}html.phone #phonenote p{margin:0 0 20px}#phonerow{display:flex;align-items:center;justify-content:space-between}
+html.phone::after{content:"";position:fixed;z-index:2;left:0;right:0;bottom:0;height:380px;background:linear-gradient(transparent,rgba(16,22,10,.6));pointer-events:none}
+html.phone #hud{position:static;margin-right:-7px;gap:4px}html.phone #hud>*{padding:7px;opacity:.85}html.phone #hud svg{width:20px;height:20px}
 html.phone #newtabbtn,html.phone #getmac,html.phone #tip,html.newtab #newtabbtn{display:none}
 html.mac #todohead,html.app #todohead,html.mac #todo,html.app #todo,html.mac #intro,html.app #intro,html.mac #shade,html.app #shade,html.mac #phonenote,html.app #phonenote,html.app::after,html.mac::after{display:none!important}
 html.mac #hud,html.app #hud{display:none}html.app{background:none}
@@ -76,7 +76,7 @@ html.mac #hud,html.app #hud{display:none}html.app{background:none}
 <p class="small" id="desk">Rather have him on your desktop? <a href="#">Download the Mac wallpaper</a>.</p>
 <div class="acts"><button id="setnewtab" class="main">Set as New Tab Page</button><button id="later" class="quiet">Maybe later</button></div>
 <div id="setup" hidden><p class="small how"></p><button id="copylink" class="quiet">Copy link</button></div></section>
-<div id="phonenote"><p>Good Boi lives on your computer. Open this on a desktop to make him your new tab or your Mac wallpaper.</p><button id="sendme" class="main"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10V1.8M4.8 5L8 1.8L11.2 5"/><path d="M3 8V13.2Q3 14.2 4 14.2H12Q13 14.2 13 13.2V8"/></g></svg><span>Send to myself</span></button></div>
+<div id="phonenote"><h1>Good Boi</h1><p>Good Boi is happiest on a computer, where he can chase your cursor. Open this on a desktop to make him your new tab or your Mac wallpaper.</p><div id="phonerow"><button id="copyme" class="main"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="5" y="5" width="9" height="9" rx="2"/><path d="M11 5V3.5Q11 2 9.5 2H3.5Q2 2 2 3.5V9.5Q2 11 3.5 11H5"/></g></svg><span>Copy link</span></button></div></div>
 <div id="tip" aria-hidden="true"></div>
 <script type="importmap">
 {

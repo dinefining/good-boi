@@ -28,10 +28,11 @@ $('#getmac').href=DOWNLOAD;
 $('#newtabbtn').onclick=()=>{showIntro(true)};
 
 // ---------- phone ----------
-$('#sendme').onclick=async()=>{const data={title:'Good Boi',text:'Open this on a computer: Good Boi',url:ROOT};
- try{if(navigator.share){await navigator.share(data);return}}catch(e){if(e.name=='AbortError')return}
- try{await navigator.clipboard.writeText(ROOT);flash($('#sendme'),'Link copied')}catch{}};
-function flash(el,txt){const was=el.dataset.was||el.innerHTML;el.dataset.was=was;el.lastChild.textContent=txt;setTimeout(()=>{el.innerHTML=was},1800)}
+// on a phone the corner icons sit on the same line as Copy link
+if(phone)$('#phonerow').append($('#hud'));
+$('#copyme').onclick=async()=>{const b=$('#copyme'),t=b.querySelector('span');
+ try{await navigator.clipboard.writeText(ROOT)}catch{const a=document.createElement('textarea');a.value=ROOT;document.body.append(a);a.select();try{document.execCommand('copy')}catch{}a.remove()}
+ t.textContent='Copied';setTimeout(()=>t.textContent='Copy link',1600)};
 
 // ---------- introduction ----------
 const intro=$('#intro');
