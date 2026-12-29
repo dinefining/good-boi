@@ -224,10 +224,10 @@ if(Q.get('seq')){const[N,st,w0]=Q.get('seq').split(',').map(Number),C=document.c
 else if(Q.get('t')){U.t.value=+(Q.get('t0')||0);const N=+Q.get('t')*60;if(Q.get('from')){const[a,b,c]=Q.get('from').split(',').map(Number);d.reset(a,-b,c??PI/2)}tp.set(+(Q.get('x')||.6),0,-(+(Q.get('z')||4.6)));for(let i=0;i<N;i++){f.update(tp.x,tp.z,1/60);d.step(1/60);wt=9;U.t.value+=1/60;wake.x+=(d.x-wake.x)*.036;wake.y+=(d.z-wake.y)*.036}wt=99;tick(1/60);tick(1/60);
  if(Q.get('bench')){const b=new Uint8Array(4),go=n=>{const a=performance.now();for(let i=0;i<n;i++){tick(1/60);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,b)}return(performance.now()-a)/n};go(15);console.log('BENCH',cw,ch,pw,ph,go(+Q.get('bench')).toFixed(2))}console.log('LIVE',JSON.stringify(info()),gl.getError());document.body.dataset.ok=1}
 else{
- // sixty frames while he moves, thirty while only the grass does. Saving power: thirty and twenty. Out of sight: none at all
+ // sixty frames while he moves, thirty while only the grass does. Saving power: a steady thirty. Out of sight: none at all
  let seen=true,saver=false,drop=0,pref='auto',raf=0,p=0,ft=performance.now();
  const calm=()=>d.v<.03&&!f.go&&(d.up||/^(sit|lie|nap)$/.test(d.state))&&!mind.eye&&!mouseNear()&&now-last>6;
- const L=t=>{raf=requestAnimationFrame(L);const gap=t-p,want=calm()?(saver?48:31):(saver?31:14.5);if(gap<want)return;p=t;worst=max(worst,gap);const a=performance.now();tick(min(.05,gap/1000));cost+=(performance.now()-a-cost)*.05;fa++;if(t-ft>1000){fc=Math.round(fa*1000/(t-ft));fa=0;ft=t;w2=worst;worst=0}};
+ const L=t=>{raf=requestAnimationFrame(L);const gap=t-p,want=calm()||saver?31:14.5;if(gap<want)return;p=t;worst=max(worst,gap);const a=performance.now();tick(min(.05,gap/1000));cost+=(performance.now()-a-cost)*.05;fa++;if(t-ft>1000){fc=Math.round(fa*1000/(t-ft));fa=0;ft=t;w2=worst;worst=0}};
  const wake=()=>{cancelAnimationFrame(raf);raf=0;if(seen&&!document.hidden){p=performance.now()-16;raf=requestAnimationFrame(L)}};
  const SIZE={low:720,medium:900,high:1200,ultra:1600},fit=()=>{const q=Q.has('q')?+Q.get('q'):max(640,(SIZE[pref]||(saver?1000:1200))-drop*250);if(q==HARD)return;const was=min(r.domElement.height,HARD);HARD=q;if(min(r.domElement.height,HARD)!=was)lay()};
  document.addEventListener('visibilitychange',wake);let parked=false,parkT=0;r.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();if(!parked)setTimeout(()=>location.reload(),800)});
