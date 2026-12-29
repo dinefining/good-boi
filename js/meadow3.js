@@ -7,7 +7,7 @@ addEventListener('unhandledrejection',e=>console.log('STK '+e.reason.stack.repla
  lx:(x,d,l)=>max(.13+.2*max(0,l),l+.06+.30*sm(7,17,d)-.15*bank(x,d)-.13*sm(3.5,2.0,d)-.16*sm(-.25,-.6,x/d)*sm(9,3,d)-.20*G((x/d+.03)/.17,(d-5.6)/1.7)),
  clouds:[{x:2080,y:800,w:1500,h:640,n:34,ph:1.4,sx:1},{x:1150,y:830,w:900,h:230,n:18,ph:.4,al:.9},{x:2950,y:850,w:800,h:240,n:16,ph:2,al:.9}],
  more:[{x:4150,y:790,w:900,h:330,n:20,ph:2.6,al:.95}],
- trees:[{x:-4.5,d:9.6,H:5.7,stems:3,tw:.092,tr:.27,cl:.105,ls:.0185,den:1.6,lean:.05,soft:31337},{x:9.2,d:27,H:5.6,tw:.085,cl:.12,ls:.027,den:1.1,soft:777},{x:-1.6,d:46,H:4.6,tw:.08,cl:.13,ls:.034}],
- woods:[{x0:-60,x1:60,d:90,dd:6,H:5.2,n:70},{x0:2,x1:16,d:60,dd:3,H:4,n:14}],
+ trees:[{x:-4.5,d:9.6,H:5.7,stems:3,tw:.092,tr:.27,cl:.105,ls:.0185,den:1.6,lean:.05,soft:31337},{x:9.2,d:27,H:5.6,tw:.085,cl:.12,ls:.027,den:1.1,soft:777},{x:-1.6,d:46,H:4.6,tw:.08,cl:.13,ls:.034,seed:847445424}],
+ woods:[{x0:-60,x1:60,d:90,dd:6,H:5.2,n:70,seed:1851998040},{x0:2,x1:16,d:60,dd:3,H:4,n:14,seed:1767644759}],
  flowers:[{t:'white',k:'daisy',n:500,d0:1.35,d1:8,pw:1.1,r:.044,h:.42,q:.8,o:4,m:.60,b:(x,d)=>.24*bank(x,d)},{t:'white',n:1100,d0:5,d1:26,pw:1.4,r:.034,h:.28,q:.32,o:34,m:.56},{t:'gold',n:1500,d0:1.5,d1:26,pw:1.5,r:.028,h:.32,q:.5,o:24,m:.55,b:(x,d)=>.13*bank(x,d)},{t:'coral',n:900,d0:1.6,d1:22,pw:1.4,r:.032,h:.36,q:.42,o:44,m:.57},{t:'pink',n:620,d0:1.4,d1:16,pw:1.2,r:.036,h:.42,q:.55,o:64,m:.58,b:(x,d)=>.17*bank(x,d)},{t:'lilac',k:'spike',n:640,d0:1.4,d1:12,pw:1.1,r:.024,h:.50,q:.6,o:14,m:.60,b:(x,d)=>.17*bank(x,d)},{t:'rose',k:'spike',n:460,d0:1.4,d1:11,pw:1.1,r:.024,h:.52,q:.7,o:74,m:.62,b:(x,d)=>.20*bank(x,d)}],
  dog:{img:'dA',x:-.32,d:4.5}};for(const a of S.flowers){const o=a.b;a.b=(x,d)=>(o?o(x,d)*1.0:0)-.13*stage(x,d)}S.trees[0].x*=f;S.trees[1].x*=f;for(const c of[...S.clouds,...S.more])c.x=W/2+(c.x-1600)*f;return S};
