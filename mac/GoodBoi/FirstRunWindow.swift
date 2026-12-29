@@ -4,6 +4,8 @@ import CoreText
 /// Shown once: a live preview with the name on it, a few short lines,
 /// a Set as Wallpaper button and a quiet link to the browser version.
 final class FirstRunWindow: NSObject, NSWindowDelegate {
+    /// The one margin, the same as on the web page: around the words, and under and beside the name.
+    private static let margin: CGFloat = 28
     private let window: NSWindow
     private let preview: SceneView
     private let onStart: () -> Void
@@ -14,7 +16,7 @@ final class FirstRunWindow: NSObject, NSWindowDelegate {
         let width: CGFloat = 520, picture = NSSize(width: width, height: 300)
         window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: width, height: 500),
                           styleMask: [.titled, .closable, .fullSizeContentView], backing: .buffered, defer: false)
-        // The preview's dog only plays on the right half, so the name on the left stays clear.
+        // The preview's dog keeps to the right, so the name in the bottom left corner stays clear.
         preview = SceneView(frame: NSRect(origin: .zero, size: picture), query: "wallpaper&preview&time=11")
         super.init()
 
@@ -34,9 +36,7 @@ final class FirstRunWindow: NSObject, NSWindowDelegate {
         name.shadow = glow
 
         let line = Self.text("He doesn't know what a cursor is.\nHe only knows it moved, and that he should be there.\n\nWho's a good boi?")
-        let button = NSButton(title: "Set as Wallpaper", target: self, action: #selector(start))
-        button.bezelStyle = .rounded
-        button.controlSize = .large
+        let button = MainButton(title: "Set as Wallpaper", target: self, action: #selector(start))
         button.keyEquivalent = "\r"
         let browser = QuietLink(title: "Good Boi in your browser", target: self, action: #selector(openBrowser))
 
@@ -50,7 +50,7 @@ final class FirstRunWindow: NSObject, NSWindowDelegate {
         words.orientation = .vertical
         words.alignment = .leading
         words.spacing = 22   // the same breathing room as between the lines above
-        words.edgeInsets = NSEdgeInsets(top: 22, left: 28, bottom: 24, right: 28)
+        words.edgeInsets = NSEdgeInsets(top: Self.margin, left: Self.margin, bottom: Self.margin, right: Self.margin)
 
         let content = NSView()
         for view in [preview, words, name] {
@@ -63,13 +63,13 @@ final class FirstRunWindow: NSObject, NSWindowDelegate {
             preview.trailingAnchor.constraint(equalTo: content.trailingAnchor),
             preview.widthAnchor.constraint(equalToConstant: picture.width),
             preview.heightAnchor.constraint(equalToConstant: picture.height),
-            name.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 28),
-            name.topAnchor.constraint(equalTo: content.topAnchor, constant: 40),   // below the window buttons
+            name.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: Self.margin),
+            name.lastBaselineAnchor.constraint(equalTo: preview.bottomAnchor, constant: -Self.margin - 2),   // the letters dip 2 below their line
             words.topAnchor.constraint(equalTo: preview.bottomAnchor),
             words.leadingAnchor.constraint(equalTo: content.leadingAnchor),
             words.trailingAnchor.constraint(equalTo: content.trailingAnchor),
             words.bottomAnchor.constraint(equalTo: content.bottomAnchor),
-            row.widthAnchor.constraint(equalTo: words.widthAnchor, constant: -56),
+            row.widthAnchor.constraint(equalTo: words.widthAnchor, constant: -2 * Self.margin),
             button.widthAnchor.constraint(greaterThanOrEqualToConstant: 140),
         ])
         window.contentView = content
@@ -96,7 +96,7 @@ final class FirstRunWindow: NSObject, NSWindowDelegate {
         label.textColor = .labelColor
         label.alignment = .left
         label.isSelectable = false
-        label.preferredMaxLayoutWidth = 464
+        label.preferredMaxLayoutWidth = 520 - 2 * margin
         return label
     }
 
@@ -118,6 +118,54 @@ final class FirstRunWindow: NSObject, NSWindowDelegate {
         preview.close()
         onStart()
     }
+}
+
+/// The main button, with the same corners as the one on the web page.
+private final class MainButton: NSButton {
+    private static let corner: CGFloat = 6
+    private var hovered = false { didSet { needsDisplay = true } }
+
+    init(title: String, target: AnyObject, action: Selector) {
+        super.init(frame: .zero)
+        self.title = title
+        self.target = target
+        self.action = action
+        isBordered = false
+        setButtonType(.momentaryChange)
+    }
+
+    required init?(coder: NSCoder) { fatalError("not used") }
+
+    private var words: NSAttributedString {
+        NSAttributedString(string: title, attributes: [
+            .font: NSFont.systemFont(ofSize: 13, weight: .medium),
+            .foregroundColor: NSColor.alternateSelectedControlTextColor,
+        ])
+    }
+
+    private var shape: NSBezierPath { NSBezierPath(roundedRect: bounds, xRadius: Self.corner, yRadius: Self.corner) }
+
+    override var intrinsicContentSize: NSSize { NSSize(width: ceil(words.size().width) + 36, height: 30) }
+
+    override func draw(_ dirtyRect: NSRect) {
+        let blue = NSColor.controlAccentColor
+        (isHighlighted ? blue.withSystemEffect(.pressed) : hovered ? blue.withSystemEffect(.rollover) : blue).setFill()
+        shape.fill()
+        let size = words.size()
+        words.draw(at: NSPoint(x: (bounds.width - size.width) / 2, y: (bounds.height - size.height) / 2))
+    }
+
+    override var focusRingMaskBounds: NSRect { bounds }
+    override func drawFocusRingMask() { shape.fill() }
+
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        trackingAreas.forEach(removeTrackingArea)
+        addTrackingArea(NSTrackingArea(rect: bounds, options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect], owner: self))
+    }
+
+    override func mouseEntered(with event: NSEvent) { hovered = true }
+    override func mouseExited(with event: NSEvent) { hovered = false }
 }
 
 /// An underlined line of text that brightens when the pointer is over it.
