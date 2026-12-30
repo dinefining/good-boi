@@ -427,7 +427,10 @@ export class Dog{
    this.foot.forEach((f,i)=>{this.G2=G;const v0=this.v;this.v=.5;const t=this.limb(i,_v2);this.v=v0;this.toW(t,_v3);c+=(_v3.x-f.pos.x)**2+(_v3.z-f.pos.z)**2});if(c<b){b=c;bp=p}}this.p=b<1e9?bp:keep;this.foot.forEach(f=>{f.st=1;f.step=null;f.go=0})}
  ik(i,t){const[a,b,c,d,e]=this.leg[i],{P,Q}=this,A=P[a],Bq=P[b],C=P[c],D=_a.copy(t).sub(P[e]);const l1=A.distanceTo(Bq),l2=Bq.distanceTo(C),Lm=(l1+l2)*.985;
   const C2=_b.copy(C).add(D),dir=_c.copy(C2).sub(A);const L0=dir.length(),sa=(l1+l2)*.955;let L=L0;if(L>sa)L=sa+(Lm-sa)*(1-Math.exp(-(L-sa)/(Lm-sa)));const over=max(0,L0-L);L=max(L,abs(l1-l2)*1.05+.005);dir.normalize();
-  const o=_d.copy(C).sub(A).normalize(),u=_f.copy(Bq).sub(A);const pole=u.addScaledVector(o,-u.dot(o));_q2.setFromUnitVectors(o,dir);pole.applyQuaternion(_q2);pole.addScaledVector(dir,-pole.dot(dir)).normalize();
+  const o=_d.copy(C).sub(A).normalize(),u=_f.copy(Bq).sub(A);const pole=u.addScaledVector(o,-u.dot(o));_q2.setFromUnitVectors(o,dir);pole.applyQuaternion(_q2);
+  // a leg that is almost straight has no bend to go by: then the knee points forward and the elbow back, so it can't flick sideways
+  if(!(this.rw>.001)&&!(this.lowW>.05)){const w=max(0,1-pole.length()/.075);pole.z+=(i%2?-1:1)*.075*w*w}
+  pole.addScaledVector(dir,-pole.dot(dir)).normalize();
   const x=(l1*l1-l2*l2+L*L)/(2*L),h=Math.sqrt(max(0,l1*l1-x*x));const B2=_g.copy(A).addScaledVector(dir,x).addScaledVector(pole,h),C3=_h.copy(A).addScaledVector(dir,L);
   const rot=(k,p0,p1,n0,n1)=>{_q2.setFromUnitVectors(_i.copy(p1).sub(p0).normalize(),_j.copy(n1).sub(n0).normalize());Q[k].premultiply(_q2)};
   rot(a,A,Bq,A,B2);rot(b,Bq,C,B2,C3);

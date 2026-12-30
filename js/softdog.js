@@ -1,6 +1,6 @@
 // softer golden: smoother shoulders, calmer shoulder skin, gentle padding, feathering and a warm rim of light
 import * as T from'three';
-const sm=t=>{t=Math.min(1,Math.max(0,t));return t*t*(3-2*t)},mix=(a,b,t)=>a+(b-a)*t,win=(v,a,b,c,d)=>sm((v-a)/(b-a))*(1-sm((v-c)/(d-c)));
+const T3=T.Vector3,sm=t=>{t=Math.min(1,Math.max(0,t));return t*t*(3-2*t)},mix=(a,b,t)=>a+(b-a)*t,win=(v,a,b,c,d)=>sm((v-a)/(b-a))*(1-sm((v-c)/(d-c)));
 // pastel: the finished light on his coat is sorted into six chalk tones. marks live on his body, so they travel with him
 export const PAST={uP:{value:1},uN:{value:null},uG:{value:new T.Vector3(1,2,0)},uS:{value:null},uT:{value:0},uW:{value:1}};
 // brush texture: overlapping dabs (two layers) and paper fibre. every surface wears its own piece of it
@@ -62,11 +62,17 @@ export function soften(dog,o={}){const{smooth=1,slim=1,calm=1,pad=0,fluff=0,rim=
  if(slim)for(let q=0;q<N;q++){const v=X[q],s=v[0]>-.013?0:1,L=slim*sm((leg[q]-.3)/.5),k=L*Math.max(.20*win(v[1],.10,.17,.23,.30),.27*win(v[1],.055,.085,.13,.20)),j=jl[s];if(k>0){v[2]=mix(v[2],j.z,k);v[0]=mix(v[0],j.x,.8*k)}{const c=L*win(v[1],.058,.072,.25,.29),b=j.z-mix(.024,.074,sm((v[1]-.115)/.13));if(v[2]<b)v[2]=mix(v[2],b+(v[2]-b)*.15,c)}}
  relax(X,X.map((v,q)=>sm((leg[q]-.6)/.3)*win(v[1],.062,.078,.125,.16)),26,3);
  if(pad){let R=nrm();relax(R,X.map(()=>1),25,3);for(let q=0;q<N;q++){const v=X[q],b=win(v[2],-.26,-.08,.16,.30)*sm((v[1]-.20)/.06)*(1-leg[q])*(1-tail[q]),c=win(v[2],.18,.32,.42,.50)*win(v[1],.20,.28,.46,.56)*(1-head[q])*(1-sm((.31-v[1])/.04)*(1-sm((Math.abs(v[0]+.012)-.03)/.03))),l=Math.hypot(...R[q])||1,a=pad*(.0135*b*(1-.65*sm((v[1]-.40)/.08))+.001*c);for(let k=0;k<3;k++)v[k]+=R[q][k]/l*a}}
+ // the tail: slimmer than it was sculpted, narrowing to a tip. AL is how far along it a point sits, 0 at his body and 1 at the end
+ const AL=new Float32Array(N);{const T=['tail2','tail3','tail4','tail04'].map(J),e=T[3].clone().sub(T[2]).normalize();let far=0;for(let q=0;q<N;q++)if(tail[q]>.5)far=Math.max(far,(X[q][0]-T[3].x)*e.x+(X[q][1]-T[3].y)*e.y+(X[q][2]-T[3].z)*e.z);T.push(T[3].clone().addScaledVector(e,far));
+  const L=[0];for(let i=1;i<T.length;i++)L.push(L[i-1]+T[i].distanceTo(T[i-1]));const a=new T3(),b=new T3(),c=new T3();for(let q=0;q<N;q++){if(tail[q]<.02)continue;let bd=9,bs=0;for(let i=1;i<T.length;i++){b.copy(T[i]).sub(T[i-1]);a.fromArray(X[q]).sub(T[i-1]);const u=Math.min(1,Math.max(0,a.dot(b)/b.lengthSq())),d=a.distanceTo(b.multiplyScalar(u));if(d<bd){bd=d;bs=(L[i-1]+u*(L[i]-L[i-1]))/L.at(-1);c.copy(T[i-1]).add(b)}}
+   AL[q]=bs;const k=sm(tail[q]*1.4)*mix(.18,.42,sm(bs/.5));for(let i=0;i<3;i++)X[q][i]=mix(X[q][i],c.getComponent(i),k)}}
  const mv=X.map((v,q)=>Math.hypot(v[0]-X0[q][0],v[1]-X0[q][1],v[2]-X0[q][2])),R=nrm(),RS=R.map(v=>v.slice());relax(RS,X.map(()=>1),14,3);
  const TL=q=>sm((tail[q]-.3)/.3)*sm((-.195-X[q][2])/.035),SO=X.map((v,q)=>Math.max(NK[q],.9*EE[q],(1-sm(head[q]*2.2))*sm((v[1]-.07)/.07),.9*sm(ear[q]*1.5)));{const S=new Float32Array(n);for(let i=0;i<n;i++)S[i]=SO[w[i]]+TL(w[i]);g.setAttribute('_soft',new T.BufferAttribute(S,1))}
  for(let i=0;i<n;i++){const q=w[i];p.setXYZ(i,...X[q]);const a=Math.max(sm(mv[q]/.0008),SO[q]);if(a>0){const v=[nA.getX(i),nA.getY(i),nA.getZ(i)].map((y,k)=>mix(y,mix(R[q][k],RS[q][k],Math.max(sm(Math.max(M[q],UN[q])*4)*smooth,SO[q])),a)),l=Math.hypot(...v)||1;nA.setXYZ(i,v[0]/l,v[1]/l,v[2]/l)}}p.needsUpdate=nA.needsUpdate=true;
  // skin slides less with each step: spread the shoulder's pull over a wider patch
  if(calm){const K=names.length,V=X.map((_,q)=>{const a=new Array(K).fill(0),i=rp[q];for(let c=0;c<4;c++)a[si.getComponent(i,c)]+=sw.getComponent(i,c);return a}),m=X.map((v,q)=>calm*Math.max(M[q]*sm((v[1]-.24)/.08),UN[q]));relax(V,m,45,K);{const n2=X.map((v,q)=>(1-sm(lip[q]*3))*(1-sm(ear[q]*4))*win(v[2],.16,.24,.455,.49)*win(v[1],.27,.35,.545,.60));relax(V,n2,110,K);for(let q=0;q<N;q++)m[q]=Math.max(m[q],n2[q]);const n3=X.map((v,q)=>win(v[2],.22,.29,.42,.47)*win(v[1],.20,.25,.38,.44)*(1-sm((leg[q]-.45)/.35))*(1-sm(head[q]*3)));relax(V,n3,80,K);for(let q=0;q<N;q++)m[q]=Math.max(m[q],n3[q])}
+  // his tail bends as one long curve, and grows out of his back without a crease: each point listens to its neighbours' bones too
+  const tw=tail.map(v=>[v]);relax(tw,X.map(()=>1),10,1);const n4=tw.map(v=>sm(v[0]*5));relax(V,n4,60,K);for(let q=0;q<N;q++)m[q]=Math.max(m[q],n4[q]);
   for(let i=0;i<n;i++){const q=w[i];if(m[q]<.002)continue;const t=V[q].map((y,k)=>[y,k]).sort((a,b)=>b[0]-a[0]).slice(0,4),s=t.reduce((a,b)=>a+b[0],0);t.forEach(([y,k],c)=>{si.setComponent(i,c,k);sw.setComponent(i,c,y/s)})}si.needsUpdate=sw.needsUpdate=true}
  const im=sk.material.map.image,cv=document.createElement('canvas');cv.width=cv.height=1024;const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(im,0,0,1024,1024);const px=cx.getImageData(0,0,1024,1024).data,uv=g.attributes.uv,lin=c=>{c/=255;return c<=.04045?c/12.92:((c+.055)/1.055)**2.4},col=(a,b)=>{const i=((Math.floor((((b%1)+1)%1)*1024)*1024)+Math.floor((((a%1)+1)%1)*1024))*4;return[lin(px[i]),lin(px[i+1]),lin(px[i+2])]};
  const lum=v=>v[0]*.3+v[1]*.59+v[2]*.11,KC=X.map((_,q)=>col(uv.getX(rp[q]),uv.getY(rp[q]))),HC=KC.map(v=>v.slice());relax(HC,X.map(()=>1),22,3);for(let q=0;q<N;q++){const l=lum(KC[q]),h=lum(HC[q]);if(l<h*.72||l>h*1.38)KC[q]=HC[q].slice()}relax(KC,X.map(()=>1),7,3);
@@ -98,7 +104,7 @@ if(!fluff)return{};
  const reg=(v,m,q)=>{ // -> [density, length, flow, lift]
   const L=leg[q],h=head[q],y=v[1],z=v[2];
   if(lip[q]>.05||(ear[q]<.5&&h>.12&&y>.49&&z>.36&&Math.abs(v[0]+.012)>.05))return null;if(ear[q]>.04)return y>.585&&ear[q]>.9?[1.6,.022,[0,-1,-.3],0]:null;if(NK[q]>.4&&h>.12){const u=sm((m[2]+.1)/.5)*sm((.57-y)/.04);return[mix(2,2.5,u),mix(mix(.042,.026,sm((y-.48)/.06)),.021,u),[0,-1,mix(mix(-.8,-.2,sm((m[2]-.1)/.6)),-1.1,u)],mix(.04,.0,u)]};if(h>.45||y<.10)return null;const nk=1-sm((h-.15)/.3);
-  if(tail[q]>.3){const u=sm((-m[1]+.35)/.9);return[2.7+.6*u,mix(.046,.070,u),[0,mix(-.25,-.7,u),mix(-1,-.8,u)],mix(.12,.14,u)*(.3+1.3*rnd())]}
+  if(tail[q]>.3){const u=sm((-m[1]+.35)/.9),s=AL[q],tp=mix(.62,1,sm(s/.45))*mix(1,.62,sm((s-.6)/.4));return[2.7+.6*u,mix(.036,.062,u)*tp,[0,mix(-.12,-.45,u),mix(-1,-.9,u)],mix(.05,.07,u)*(.3+1.3*rnd())]}
   if(L>.5&&y<.30)return m[2]<-.15&&y>.10?[1.5*sm((y-.135)/.07),mix(.012,.040,sm((y-.14)/.15)),[0,-1,-.34],.06]:y>.20?[.9*sm((y-.20)/.05),.026,[0,-1,-.25],.03]:null;
   if(z<-.10&&y<.24)return m[2]<-.2&&y>.16?[1.2*sm((y-.15)/.05),.042,[0,-.9,-.4],.16]:y>.17?[.7*sm((y-.17)/.06),.022,[0,-1,-.2],.03]:null;
   if(z<-.10&&m[2]<-.25&&y<.42)return[1.6,.066,[0,-.92,-.4],.14];
@@ -137,7 +143,7 @@ vec4 sheet(float x,float h,float cell,float s){float p=vH.y*40.+s*9.,h2=h*h,t=sw
 `.replace('vec4 sheet','uniform sampler2D map;\nvec4 sheet')+q.fragmentShader.replace('#include <map_pars_fragment>','').replace('#include <map_fragment>',`{float cl=floor(vMapUv.x*8.),x=(vMapUv.x*8.-cl-.032)/.936;vec4 A=sheet(x,vMapUv.y,cl,0.),B=sheet(1.-x,vMapUv.y,cl>5.5?13.-cl:mod(cl+3.,6.),1.);
   float al=1.-(1.-A.a)*(1.-B.a);vec3 c=(A.rgb*A.a*(1.-B.a)+B.rgb*1.04*B.a)/max(al,1e-3);diffuseColor*=vec4(mix(vec3(.86),c,step(.004,al)),al);}`).replace('#include <normal_fragment_begin>','float faceDirection=1.;tl=vTl;vec3 normal=normalize(mix(normalize(vNormal),(viewMatrix*vec4(0.,1.,0.,0.)).xyz*2.4,'+sun.toFixed(3)+'*tl));vec3 nonPerturbedNormal=normal;')};{const f0=mt.onBeforeCompile;mt.onBeforeCompile=(q,r)=>{f0(q,r);q.fragmentShader=q.fragmentShader.replace('#include <shadowmap_pars_fragment>',`#include <shadowmap_pars_fragment>
 #ifdef USE_SHADOWMAP
-float furSh(sampler2D m,vec4 c,vec2 z,float b){c.xyz/=c.w;c.z+=b;if(c.x<0.||c.x>1.||c.y<0.||c.y>1.||c.z>1.)return 1.;vec2 e=3./z;return(texture2DCompare(m,c.xy+e*vec2(0.,1.),c.z)+texture2DCompare(m,c.xy+e*vec2(.87,-.5),c.z)+texture2DCompare(m,c.xy+e*vec2(-.87,-.5),c.z))/3.;}
+float furSh(sampler2D m,vec4 c,vec2 z,float b){c.xyz/=c.w;c.z+=b;if(c.x<0.||c.x>1.||c.y<0.||c.y>1.||c.z>1.)return 1.;vec2 e=7./z;return(texture2DCompare(m,c.xy+e*vec2(0.,1.),c.z)+texture2DCompare(m,c.xy+e*vec2(.87,-.5),c.z)+texture2DCompare(m,c.xy+e*vec2(-.87,-.5),c.z))/3.;}
 #endif`)}}mt.customProgramCacheKey=()=>'hair3';if(rim)warm(mt,rim*.7);
  const m=new T.SkinnedMesh(G,mt);m.frustumCulled=false;m.renderOrder=2;sk.parent.add(m);m.position.copy(sk.position);m.quaternion.copy(sk.quaternion);m.scale.copy(sk.scale);m.bind(sk.skeleton,sk.bindMatrix);m.receiveShadow=false;dog.fur=m;
  // the tail curls and wags, so its strokes are re-ordered far to near for wherever it is seen from

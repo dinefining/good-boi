@@ -25,7 +25,7 @@ $('#getmac').href=DOWNLOAD;
 
 // ---------- hide everything ----------
 const eye=$('#hideui');
-function bare(v){ui.bare=v;saveUI();html.classList.toggle('bare',v);eye.setAttribute('aria-label',v?'Show everything (H)':'Hide everything (H)');if(tip.classList.contains('on')&&tip.classList.contains('top'))tip.textContent=label(eye);if(v&&box.contains(document.activeElement))document.activeElement.blur()}
+function bare(v){ui.bare=v;saveUI();html.classList.toggle('bare',v);eye.setAttribute('aria-label',v?'Show UI (H)':'Hide UI (H)');if(tip.classList.contains('on')&&tip.classList.contains('top'))tip.textContent=label(eye);if(v&&box.contains(document.activeElement))document.activeElement.blur()}
 eye.onclick=()=>bare(!ui.bare);
 addEventListener('keydown',e=>{if((e.key=='h'||e.key=='H')&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!phone&&!scene&&!e.target.closest?.('input,textarea,[contenteditable]')){e.preventDefault();bare(!ui.bare)}});
 
