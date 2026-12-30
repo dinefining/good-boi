@@ -66,7 +66,7 @@ final class StatusMenu: NSObject, NSMenuDelegate, NSWindowDelegate {
         }
         about.addItem(.separator())
         add(about, "Credits", #selector(openLink)).representedObject = Self.home + "#credits"
-        add(menu, "Buy Him a Treat…", #selector(openLink)).representedObject = Self.treat
+        add(menu, "Buy Me Coffee…", #selector(openLink)).representedObject = Self.treat
         menu.addItem(.separator())
         add(menu, "Quit Good Boi", #selector(quit), key: "q")
     }
