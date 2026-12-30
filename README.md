@@ -35,3 +35,4 @@ Good Boi collects nothing. There are no accounts, no analytics and no tracking. 
 ## Licence
 
 The code is under the [MIT licence](LICENSE) and is provided as is, without warranty. The dog model, movements, roll and font keep the licences listed in the credits.
+
