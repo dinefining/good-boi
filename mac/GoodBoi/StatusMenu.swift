@@ -150,7 +150,7 @@ final class StatusMenu: NSObject, NSMenuDelegate, NSWindowDelegate {
 
     private static let home = "https://github.com/dinefining/good-boi"
     static let page = "https://dinefining.github.io/good-boi/"
-    private static let treat = "https://ko-fi.com/dinefining"
+    private static let treat = "https://ko-fi.com/ravipopat"
     /// The same links and pictures as the bottom right corner of the web page.
     private static let links: [(title: String, address: String, glyph: String)] = [
         ("GitHub", home, #"""
