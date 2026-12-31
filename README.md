@@ -13,7 +13,7 @@ A [Maybe Machine](https://maybemachines.com) by [Ravi Popat](https://ravipopat.i
 - Needs macOS 14 or later. [Download Good-Boi-app.zip](https://github.com/dinefining/good-boi/releases/latest/download/Good-Boi-app.zip), unzip it and move Good Boi to Applications.
 - It isn't notarised by Apple, so the first time macOS will ask you to allow it in System Settings, Privacy & Security.
 
-If you like him, you can [buy me coffee](https://ko-fi.com/dinefining).
+If you like him, you can [buy me coffee](https://ko-fi.com/ravipopat).
 
 ## Privacy
 
