@@ -39,7 +39,7 @@ export class Golden extends Dog{
   const a=pose(),b=pose(),off=(x,y,o0)=>{let best=1e9,r=0;for(let k=0;k<60;k++){let e=0;for(let q=0;q<24;q++){read(a,x,fr(q/24+o0)*(CL[x][1]-1),1);read(b,y,fr(q/24+k/60)*(CL[y][1]-1),1);for(let i=0;i<4;i++){const j=NQ+9+i*3;e+=(a[j+2]/CL[x][2]-b[j+2]/CL[y][2])**2*8+(a[j+1]-b[j+1])**2*4}}if(e<best){best=e;r=k/60}}return r};
   this.oW=0;this.oT=off('Walk','Trot',0);this.oG=off('Trot','Gallop',this.oT);
   this.turnP=[1,2].map(f=>{const o=pose(),c=pose();read(o,'Turn',f);read(c,'Turn',0);return this.rel(o,c)});this.lookP9=[1,2,3,4].map(f=>{const o=pose(),c=pose();read(o,'Look',f);read(c,'Look',0);return this.rel(o,c)});
-  this.flat={value:0};this.DROP=[.020,.018];this.TUCK=[.05,.012];this.SITP={fwd:.18,out:-.012,pit:.25,kn:.45,ab:-.12,kx:.1};this.LIEP={fwd:.10,kx:.05,paw:.03,out:-.03,ab:-.14};this.HIP=.15;this.GO={lie:.085,sit:.11};this.CHIN=[.14,.95,.95,.12];this.CH=[.1,.42,.2,0,.2];this.SPR={value:.05};this.KN={sit:[.22,.5],lie:[.3,.6]};this.ready=1;this.reset(0,0,0)}
+  this.flat={value:0};this.DROP=[.020,.018];this.TUCK=[.05,.012];this.SITP={fwd:.18,out:-.012,pit:.25,kn:.45,ab:-.12,kx:.1};this.LIEP={fwd:.10,kx:.05,paw:.03,out:-.03,ab:-.14};this.HIP=.15;this.GO={lie:.085,sit:.11};this.PL=[0,.12,.36,-.05];this.GW={nap:[126,50,0,.66,-.14],near:[38,30,50,.9,-.1],far:[90,30,76,1.05,-.1]};this.CHIN=[.14,.95,.95,.12];this.CH=[.1,.42,.2,0,.2];this.SPR={value:.05};this.KN={sit:[.22,.5],lie:[.3,.6]};this.ready=1;this.reset(0,0,0)}
  // soft parts meet the ground flat and spread a little, instead of going through it. Call once, after the coat is on.
  ground(){const U=this.flat,add=m=>{const f=m.onBeforeCompile,k=m.customProgramCacheKey?.bind(m);m.onBeforeCompile=(q,r)=>{f&&f.call(m,q,r);q.uniforms.flatG=U;q.uniforms.flatS=this.SPR;if(!q.vertexShader.includes('#include <skinning_vertex>'))console.warn('no skinning hook');q.vertexShader='uniform float flatG,flatS;\n'+q.vertexShader.replace('#include <skinning_vertex>','#include <skinning_vertex>\nif(flatG>.001){float r=.020,y=transformed.y,o=y;if(y<r)o=r*exp((y-r)/r);float s=(o-y)*flatG;transformed.y+=s;vec2 n=objectNormal.xz;transformed.xz+=n*min(s,.05)*flatS;}')};m.customProgramCacheKey=()=>(k?k():'')+'flat2';m.needsUpdate=true};
   const seen=new Set();this.obj.traverse(o=>{if(o.isSkinnedMesh&&o!==this.mouth&&(o===this.fur||!o.material.vertexColors)&&!seen.has(o.material)){seen.add(o.material);add(o.material)}})}
@@ -49,7 +49,11 @@ export class Golden extends Dog{
  put(c,o={}){if((c=='Roll'||c=='Nap')&&this.show)o.mir=sin(this.yaw)>0;this.tr.push({c,u:0,r:1,loop:0,T:.35,a:0,...o});return this.tr[this.tr.length-1]}
  get state(){const t=this.tr[this.tr.length-1];return t&&!t.gone?t.s||'busy':'stand'}
  get up(){return!this.tr.length||this.tr.every(t=>t.gone)}
- act_(n){let s=this.state;const rs=()=>.92+R()*.2;this.plan=[];const P=(...a)=>this.plan.push(...a);
+ act_(n){let s=this.state;const rs=()=>.92+R()*.2,t_=this.tr[this.tr.length-1];
+  // asked for what he is already doing, he carries on; asked to go back to it just as he is getting up, he settles again
+  if(n==s&&n!='stand'){this.want_=n;if(t_.at||t_.wk){t_.at=t_.wk=t_.done=0;if(n=='nap'){t_.goals=[[84,1e9,44]];this.plan=[]}else this.plan=[{c:'Lie_Idle',u:R()*60,loop:1,T:1.3,s:'lie',go:.105}]}return}
+  if(n=='stand'&&s=='rising'){this.want_=n;this.plan=[0];if(t_.done)this.nextT();return}
+  this.plan=[];const P=(...a)=>this.plan.push(...a);
   const down={sit:()=>(this.tailS=R()<.5?-.9:.9,0)||P({c:'Sit',u:4,to:78,r:1.0*rs(),T:.3,s:'sitting'},{c:'Sit_Idle',u:R()*30,loop:1,T:.5,s:'sit'}),
    lie:()=>(s=='sit'||(this.tailS=R()<.5?-.9:.9),this.side=R()<.3?0:R()<.5?-1:1,0)||s=='sit'?P({c:'Lie_Down',u:6,to:88,r:.98*rs(),T:.35,s:'lying'},{c:'Lie_Idle',u:R()*60,loop:1,T:.6,s:'lie'}):R()<.5?P({c:'Play_Bow',u:4,to:27,r:1.0,T:.42,s:'lying'},{c:'Lie_Idle',u:R()*60,loop:1,T:.85,s:'lie'}):P({c:'Sit',u:4,to:50,r:1.2*rs(),T:.3,s:'lying'},{c:'Lie_Down',u:14,to:88,r:1.1*rs(),T:.45,s:'lying'},{c:'Lie_Idle',u:R()*60,loop:1,T:.6,s:'lie'}),
    roll:()=>{// down on one side, a heave, over his back and all the way onto the other. Some crossings hang in the middle a while
@@ -61,13 +65,13 @@ export class Golden extends Dog{
    bow:()=>P({c:'Play_Bow',u:2,to:112,r:1,T:.25,s:'bow'},0)};
   const top=this.tr[this.tr.length-1],from=(c,u)=>top&&top.c==c?min(u,max(6,top.u)):u;const rise=()=>{if(s!='rising')P(...this.getUp(s))};
   if(n!='sit'&&this.ad)this.ad.off=1;
-  if(s=='nap'){if(n=='nap')return;const t=this.tr[this.tr.length-1];t.goals=[[126,.02,50]];this.plan=n=='sit'?[{c:'Lie_Down',u:46,to:8,r:-1.2,T:.66,s:'sitting',go:.105},{c:'Sit_Idle',u:0,loop:1,T:.5,s:'sit'}]:this.getUp('nap');this.want_=n;return}
-  if(n=='stand'&&s=='roll'){const t=this.tr[this.tr.length-1];t.goals=[t.u>66?[116,.02,66]:[30,.02,66]];this.plan=this.getUp('roll');this.want_=n;return}
+  if(s=='nap'){if(n=='nap')return;const t=this.tr[this.tr.length-1];const g=this.GW.nap;t.goals=[[g[0],.02,g[1]]];t.wk=1;t.done=0;this.plan=n=='sit'?[{c:'Lie_Down',u:46,to:8,r:-1.2,T:.66,s:'sitting',go:.105},{c:'Sit_Idle',u:0,loop:1,T:.5,s:'sit'}]:this.getUp('nap');this.want_=n;return}
+  if(n=='stand'&&s=='roll'){const t=this.tr[this.tr.length-1];const far=t.u>66,g=this.GW[far?'far':'near'];t.goals=[[g[0],.02,g[1]]];t.at=g[2];t.done=0;this.plan=this.getUp(far?'far':'near');this.want_=n;return}
   if(n=='stand')rise();else if(n==s)return;else if(n=='sit'&&s=='lie')P({c:'Lie_Down',u:46,to:8,r:-1.25*rs(),T:.35,s:'sitting'},{c:'Sit_Idle',u:0,loop:1,T:.5,s:'sit'});else{if(n=='bow'&&(s=='sit'||s=='lie')||n=='roll'&&s=='sit'||n=='nap'&&s=='lie')rise();down[n]()}
-  this.want_=n;this.nextT()}
+  this.want_=n;if(t_)t_.done=1;this.nextT()}
  // getting to his feet, all one movement: the chest comes up off the grass, his weight goes forward over the front paws, and the hips
  // follow while the chest is still on its way. The paws stay where they are and he comes up over them; only from a sit do the front ones step out
- getUp(s){const sit=s=='sit'||s=='sitting',roll=s=='roll'||s=='nap',y=this.F[NQ+1],D=(sit?1.05:1.3)*(.94+R()*.14)*(this.vt>.03?.88:1),t={c:'Rise',sit,m:R()<.5,D,T:roll?.66:.38,s:'rising',u:roll?-.14:0,go:roll?.105:0};
+ getUp(s){const sit=s=='sit'||s=='sitting',roll=this.GW[s],y=this.F[NQ+1],D=(sit?1.05:1.3)*(.94+R()*.14)*(this.vt>.03?.88:1),t={c:'Rise',sit,m:R()<.5,D,T:roll?roll[3]:.38,s:'rising',u:roll?roll[4]:0,go:roll?.105:0};if(roll&&s!='nap')t.rl={t:0,p:[0,0,0,0],at:[],st:null};
   // caught halfway down, he turns round from there
   if(/ing$/.test(s))while(t.u<.8&&this.riseY(t)<y-.03)t.u+=.02;return[t,0]}
  riseW(sit,u){return sit?[0,sm((u-.08)/.56),sm((u-.38)/.62)]:[sm(u/.46),sm((u-.24)/.46),sm((u-.46)/.54)]}
@@ -89,10 +93,10 @@ export class Golden extends Dog{
  tracks(dt,o){for(const t of this.tr){
    // coming off his side he rolls up onto his chest where he is, instead of being drawn back
    if(t.go&&!t.gone){const d=t.go*(sm(t.a+dt/t.T)-sm(t.a));this.x+=sin(this.yaw)*d;this.z+=cos(this.yaw)*d}
-   if(t.c=='Rise'){const a=this.riseR(t,t.u);t.u=min(1,t.u+dt/t.D);const d=t.gone?0:this.riseR(t,t.u)-a;this.x+=sin(this.yaw)*d;this.z+=cos(this.yaw)*d;t.a=min(1,t.a+dt/t.T);if(t.u>=1&&!t.done){t.done=1;this.nextT()}continue}if(t.goals){const g=t.goals[0];if(g&&g[3]){// his weight carries him: slow to get going, quickest just past the top, then he lands and rocks to rest
+   if(t.c=='Rise'){if(t.rl)t.rl.t+=dt;const a=this.riseR(t,t.u);t.u=min(1,t.u+dt/t.D);const d=t.gone?0:this.riseR(t,t.u)-a;this.x+=sin(this.yaw)*d;this.z+=cos(this.yaw)*d;t.a=min(1,t.a+dt/t.T);if(t.u>=1&&!t.done){t.done=1;this.nextT()}continue}if(t.goals){const g=t.goals[0];if(g&&g[3]){// his weight carries him: slow to get going, quickest just past the top, then he lands and rocks to rest
     if(t.lg!==g){t.lg=g;t.l0=t.u;t.lt=0;t.v0=t.uv||0}t.lt+=dt;const q=t.lt,x=min(1,q/g[3]),y=x**1.18,e=y*y*y*(y*(6*y-15)+10),D=g[0]-t.l0,z=max(0,q-g[3]*.86),u=t.l0+D*e+t.v0*q*exp(-q*7)*(1-x)+(abs(D)>14?Math.sign(D)*.9:0)*sin(z*7.5)*exp(-z*3.4)*sm(z*5);
     t.uv=(u-t.u)/max(dt,1e-4);t.u=u;if(q>g[3]+g[1]){t.goals.shift();t.hold=0}}
-   else if(g){t.uv=t.uv||0;const cap=min(g[2],this.pace(t.c,t.u)),to=clamp((g[0]-t.u)*(g[0]>58&&g[0]<68?7.5:5),-cap,cap);t.uv+=(to-t.uv)*(1-exp(-9*dt));t.u+=t.uv*dt;t.hold=abs(g[0]-t.u)<1.1?(t.hold||0)+dt:0;if(t.hold>g[1]){t.goals.shift();t.hold=0;if(!t.goals.length&&!t.gone&&!t.done){t.done=1;this.nextT()}}}else t.u+=(t.uv*=exp(-9*dt))*dt;t.a=min(1,t.a+dt/t.T);continue}{t.age=(t.age||0)+dt;let e=1;if(!t.loop){e=mix(.45,1,sm(t.age/.30))*(1+.08*sin(this.t*2.6+t.to));const nx=this.plan&&this.plan[0];if(nx&&nx.loop||t.done)e*=mix(.42,1,sm((abs(t.to-t.u)+(t.done?-8:0))/15))}t.u+=dt*30*t.r*max(.3,e)}t.a=min(1,t.a+dt/t.T);
+   else if(g){t.uv=t.uv||0;const cap=min(g[2],this.pace(t.c,t.u)),to=clamp((g[0]-t.u)*(g[0]>58&&g[0]<68?7.5:5),-cap,cap);t.uv+=(to-t.uv)*(1-exp(-9*dt));t.u+=t.uv*dt;if(t.at&&!t.gone&&!t.done&&(t.at-t.u)*(g[0]-t.at)<=0){t.done=1;this.nextT()}t.hold=abs(g[0]-t.u)<1.1?(t.hold||0)+dt:0;if(t.hold>g[1]){t.goals.shift();t.hold=0;if(!t.goals.length&&!t.gone&&!t.done){t.done=1;this.nextT()}}}else t.u+=(t.uv*=exp(-9*dt))*dt;t.a=min(1,t.a+dt/t.T);continue}{t.age=(t.age||0)+dt;let e=1;if(!t.loop){e=mix(.45,1,sm(t.age/.30))*(1+.08*sin(this.t*2.6+t.to));const nx=this.plan&&this.plan[0];if(nx&&nx.loop||t.done)e*=mix(.42,1,sm((abs(t.to-t.u)+(t.done?-8:0))/15))}t.u+=dt*30*t.r*max(.3,e)}t.a=min(1,t.a+dt/t.T);
    if(!t.loop&&!t.gone&&!t.done&&(t.r>0?t.u>=t.to:t.u<=t.to)){t.done=1;this.nextT()}if(!t.loop)t.u=t.r>0?min(t.u,t.to+10):max(t.u,max(0,t.to-6))}
   // everything under a track that has fully arrived is gone
   for(let i=this.tr.length-1;i>0;i--)if(this.tr[i].a>=1&&!this.tr[i].gone){this.tr.splice(0,i);break}
@@ -121,9 +125,10 @@ export class Golden extends Dog{
   this.mv=want||this.v>.05;this.omf+=((this.mv?this.omt:0)-this.omf)*k(10);this.om+=(this.omf-this.om)*k(9);
   this.yaw+=this.om*dt;this.x+=sin(this.yaw)*this.v*dt;this.z+=cos(this.yaw)*this.v*dt;
   // how much of each gait
-  const S=this.S,v=this.v,ws=.98*S,ts=3.43*S,gs=4.14*S;const wT=sm((v-.95)/.5),wG=sm((v-1.9)/.55);const E=[0,(1-wT),wT*(1-wG),wT*wG];const go=sm(v/.38);for(let i=1;i<4;i++)this.gw[i]+=(E[i]*go-this.gw[i])*k(9);this.gw[0]=max(0,1-this.gw[1]-this.gw[2]-this.gw[3]);
-  const g=this.gw,len=['Walk','Trot','Gallop'].map((n,i)=>CL[n][2]*S*(CL[n][1]-1)/30),str=g[1]*len[0]+g[2]*len[1]+g[3]*len[2]*1.08;const f=v>.02?min(1.9,v/max(.28,str)):0;this.p=fr(this.p+f*dt);this.G={f,du:[.5,.5,.5,.5]};
-  const o=this.F;this.idT+=dt*30*(1-.9*min(1,this.fz||0));read(o,'Idle',this.idT,1);let acc=g[0];['Walk','Trot','Gallop'].forEach((n,i)=>{const w=g[i+1];if(w<.002)return;acc+=w;read(this.B_,n,fr(this.p+[this.oW,this.oT,this.oG][i])*(CL[n][1]-1),1);lay(o,this.B_,w/acc)});
+  const S=this.S,v=this.v,ws=.98*S,ts=3.43*S,gs=4.14*S;const wT=sm((v-.95)/.3),wG=sm((v-1.9)/.45);const E=[0,(1-wT),wT*(1-wG),wT*wG];const go=min(sm(v/.24),max(.3,v/max(.01,abs(this.om)*1.5*CL.Walk[2]*S*(CL.Walk[1]-1)/30))); // turning on the spot he takes short quick steps
+  for(let i=1;i<4;i++)this.gw[i]+=(E[i]*go-this.gw[i])*k(9);this.gw[0]=max(0,1-this.gw[1]-this.gw[2]-this.gw[3]);
+  const g=this.gw,len=['Walk','Trot','Gallop'].map((n,i)=>CL[n][2]*S*(CL[n][1]-1)/30),str=g[1]*len[0]+g[2]*len[1]+g[3]*len[2]*1.08;const f=v>.02?min(1.9,v/max(.1,str)):0;this.p=fr(this.p+f*dt);this.G={f,du:[.5,.5,.5,.5]};
+  const o=this.F;this.idT+=dt*30*(1-.9*min(1,this.fz||0));read(o,'Idle',this.idT,1);let acc=g[0],cs=0;const cf=[0,0,0,0];['Walk','Trot','Gallop'].forEach((n,i)=>{const w=g[i+1];if(w<.002)return;acc+=w;read(this.B_,n,fr(this.p+[this.oW,this.oT,this.oG][i])*(CL[n][1]-1),1);cs+=w;for(let q=0;q<4;q++)cf[q]+=this.B_[NQ+NP+q]*w;lay(o,this.B_,w/acc)});if(cs>.002)for(let q=0;q<4;q++)o[NQ+NP+q]=mix(1,cf[q]/cs,sm(v/.08));
   const w=this.tracks(dt,o);this.aw=w;
   this.rn=g[3];this.s=g[2]+g[3];this.m=1-g[0];this.bend=clamp(this.om*.3,-.6,.6);
   // body curve into a turn, lean, and where he looks
@@ -194,27 +199,41 @@ export class Golden extends Dog{
  ears(dt){const h=this.P[this.ix.head].y,a=this.ear;if(this.hy!=null&&typeof this.hy=='number'){a[1]+=((clamp((this.hy-h)/dt*.55,-.10,.34)-a[0])*225-12.6*a[1])*dt;a[0]+=a[1]*dt}this.hy=h;const{P,Q,ix,gl,par}=this,ea=a[0];
   for(const[n,z,y]of[['earL',ea,.1],['earR',-ea,.1],['earL_01',ea*.8,.06],['earR_01',-ea*.8,.06]]){}
   for(const s of['L','R']){const c=s=='L'?1:-1,a1=ix['ear'+s+'_01'],a2=ix['ear'+s],hq=_q3.copy(Q[ix.head]).multiply(_q.copy(this.gQ[ix.head]).invert());const gv=_v.set(0,-1,0).applyQuaternion(_q.copy(hq).invert()),ef=this.ef||(this.ef={L:[0,0],R:[0,0]}),eg=ef[s],want=(this.rw||0)*clamp(Math.atan2(c*gv.x,-gv.y),-.12,1.9);eg[1]+=((want-eg[0])*150-17*eg[1])*dt;eg[0]+=eg[1]*dt;for(const b of[a1,a2]){const e=_q.setFromEuler(_e.set(0,.1*this.rn,c*(ea*.8+(this.perkA||0)*.10+eg[0]*(b==a1?.75:1)),'YXZ'));Q[b].copy(hq).multiply(e).multiply(this.gQ[b]);if(b==a2)P[b].copy(gl[b]).applyQuaternion(Q[a1]).add(P[a1])}}}
- feet(o,dt){const{P,Q,S,leg,gl}=this,k=r=>1-exp(-r*dt);let over=0;const still=this.m<.25;
+ feet(o,dt){const{P,Q,S,leg,gl}=this,k=r=>1-exp(-r*dt);let over=0;const still=this.m<.25,rl=this.tr.find(t=>t.rl);
   for(let i=0;i<4;i++){const L=leg[i],K=this.lock[i],c=i==(this.fzP||1)&&this.fz>.12?0:o[NQ+NP+i],t=_v.fromArray(o,NQ+9+i*3).sub(this.rf[i]).multiplyScalar(S).add(this.pw0[i]);if(i%2==0&&this.sitA){t.x+=(i?-1:1)*this.sitA*this.SITP.out}if(i%2==0&&this.dn>.001)t.z+=this.dn*mix(this.LIEP.fwd,this.SITP.fwd,this.pitW);if(i%2==0&&this.lowW>.001)t.x+=(i?-1:1)*this.lowW*(1-this.pitW)*this.LIEP.out;if(i%2==0&&this.hipA){const a=this.hipA,un=a*(i?-1:1);t.x+=-a*this.LIEP.paw*(un>0?1:.6);t.z+=(un>0?.03:-.01)*sm(abs(a)*5)}const fz=(this.fz||0)*(i==(this.fzP||1)?1:0);if(fz>.001){t.y+=.115*fz;t.z-=.015*fz}const W0=this.toW(t,_v2);
    // how fast the leg itself is carrying the paw, so it can leave the ground and land without a jerk
    const go=!still&&this.up,wx=W0.x-(K.wx??W0.x),wz=W0.z-(K.wz??W0.z),fast=hypot(wx,wz)>.12?0:1/max(dt,1e-4),vx=wx*fast,vz=wz*fast;K.wx=W0.x;K.wz=W0.z;
+   // a planted paw falls behind or to the side as he walks and turns: know by how much, and set it down half that far the other way
+   const cY=cos(this.yaw),sY=sin(this.yaw),yx=this.om*t.z,yz=-this.om*t.x;K.T??=.35;K.rx??=0;K.rz??=0;
+   if(go&&fast&&K.on){const bx=(vx*cY-vz*sY)-yx,bz=(vx*sY+vz*cY)-yz;K.ax=(K.ax||0)+bx*dt;K.az=(K.az||0)+bz*dt;K.at=(K.at||0)+dt}else if(!go){K.rx*=1-k(6);K.rz*=1-k(6);K.ax=K.az=K.at=0}
    const down=c>.5&&!(go&&K.on&&t.y>this.pw0[i].y+LIFT);
    // a paw that is down stays exactly where it landed; what is left over melts away in the air
-   if(down&&K.on){if(K.sx||K.sz){K.x+=K.sx*dt;K.z+=K.sz*dt;const e=exp(-95*dt);K.sx*=e;K.sz*=e;if(hypot(K.sx,K.sz)<.02)K.sx=K.sz=0}K.ox=K.x-W0.x;K.oz=K.z-W0.z;const l=hypot(K.ox,K.oz),mx=this.state=='rising'?.06:still?(this.lowW>.05||i%2==0&&this.dn>.05?(i%2?.028:.008):.05):.055;if(l>mx){if(still&&!K.st&&(this.lowW>.05||i%2==0&&this.dn>.05?!(this.lock[(i+2)%4].st&&this.lock[(i+2)%4].st.t<.45):!this.lock.some(q=>q.st)))K.st={t:0,T:.22+l*.6,ox:K.ox,oz:K.oz};else if(!still||l>.24){const g=still?max(mx,l-min(l-mx,1.1*dt))/l:mix(l,mx,k(this.v>1?26:12))/l;K.ox*=g;K.oz*=g;K.x=W0.x+K.ox;K.z=W0.z+K.oz}}}
+   if(down&&K.on){if(K.sx||K.sz){K.x+=K.sx*dt;K.z+=K.sz*dt;const e=exp(-140*dt);K.sx*=e;K.sz*=e;if(hypot(K.sx,K.sz)<.02)K.sx=K.sz=0}K.ox=K.x-W0.x;K.oz=K.z-W0.z;const l=hypot(K.ox,K.oz),mx=this.state=='rising'?.06:still?(this.lowW>.05||i%2==0&&this.dn>.05?(i%2?.028:.008):.05):.10;if(l>mx){if(still&&!K.st&&(this.lowW>.05||i%2==0&&this.dn>.05?!(this.lock[(i+2)%4].st&&this.lock[(i+2)%4].st.t<.45):!this.lock.some(q=>q.st)))K.st={t:0,T:.22+l*.6,ox:K.ox,oz:K.oz};else if(!still||l>.24){const g=still?max(mx,l-min(l-mx,1.1*dt))/l:mix(l,mx,k(this.v>1?26:12))/l;K.ox*=g;K.oz*=g;K.x=W0.x+K.ox;K.z=W0.z+K.oz}}}
    else if(down){K.on=1;K.x=W0.x+K.ox;K.z=W0.z+K.oz;K.sx=go?vx+(K.vx||0):0;K.sz=go?vz+(K.vz||0):0;K.vx=K.vz=0}
-   else if(go){if(K.on){K.vx=-vx;K.vz=-vz}K.on=0;const w=16;K.vx+=(-w*w*K.ox-2*w*K.vx)*dt;K.vz+=(-w*w*K.oz-2*w*K.vz)*dt;K.ox+=K.vx*dt;K.oz+=K.vz*dt}
+   else if(go){if(K.on){K.vx=-vx;K.vz=-vz;if(K.at>.08){K.T=mix(K.T,min(.7,K.at),.6);K.rx=mix(K.rx,K.ax,.6);K.rz=mix(K.rz,K.az,.6)}K.ax=K.az=K.at=0}K.on=0;const w=20;let gx=(K.rx+yx*K.T)*.5,gz=(K.rz+yz*K.T)*.5;const gl_=hypot(gx,gz),gm=min(1,.10/(gl_||1));gx*=gm;gz*=gm;const Gx=gx*cY+gz*sY,Gz=-gx*sY+gz*cY;K.vx+=(-w*w*(K.ox-Gx)-2*w*K.vx)*dt;K.vz+=(-w*w*(K.oz-Gz)-2*w*K.vz)*dt;K.ox+=K.vx*dt;K.oz+=K.vz*dt}
    else{K.on=0;K.vx=K.vz=0;const e=k(this.m>.5?11:6);K.ox-=K.ox*e;K.oz-=K.oz*e}
    let lift=0;if(K.st){const q=K.st;q.t+=dt/q.T;const x=sm(q.t);K.ox=q.ox*(1-x);K.oz=q.oz*(1-x);lift=.03*4*x*(1-x);K.x=W0.x+K.ox;K.z=W0.z+K.oz;if(q.t>=1)K.st=null}
    const cy=cos(this.yaw),sy=sin(this.yaw);t.x+=K.ox*cy-K.oz*sy;t.z+=K.ox*sy+K.oz*cy;t.y=max(t.y,this.pw0[i].y-.004)+lift;
    // target is the ball of the paw; the solver wants the toe
    const e=_v3.copy(gl[L[4]]).applyQuaternion(Q[L[3]]).add(t);
-   if(this.rw>.001){const f=_v2.copy(P[L[4]]);f.y=max(f.y,this.pw0[i].y-.01);const uy=_v.set(0,1,0).applyQuaternion(this.DQ[i%2?I.spine03:I.pelvis]).y,on0=(1-sm((o[NQ+10+i*3]-.07)/.13))*(i%2?sm((uy-.72)/.24):sm((uy-.15)/.4)),nn=(this.nw||0)/(this.rw||1),xy=abs(_v.set(1,0,0).applyQuaternion(this.DQ[i%2?I.spine03:I.pelvis]).y),on=mix(on0,(1-sm((o[NQ+10+i*3]-.07)/.13))*sm((.7-xy)/.4)*(uy>0?1:0),nn),F=this.pf||(this.pf=[0,0,0,0]);if(this.rwp<.001)F[i]=0;if(i%2==0&&this.tr.some(t=>t.c=='Nap')){const g=sm(this.nw*3.2),v=F[i];F[i]=max(v+((1-on)-v)*k(6),g);this.round(i,e,f,mix(sm(this.rw*1.6),1,nn)*F[i])}else{F[i]=i%2?F[i]+((1-on)-F[i])*k(9):1;if(i%2)e.lerp(f,sm(this.rw*1.6)*F[i]);else this.round(i,e,f,sm(this.rw*1.6)*F[i])}}
+   if(this.rw>.001){const ri=this.tr.some(t=>t.at),fw=sm(ri?this.rw*1.5-.5:this.rw*1.6),f=_v2.copy(P[L[4]]);f.y=max(f.y,this.pw0[i].y-.01);const uy=_v.set(0,1,0).applyQuaternion(this.DQ[i%2?I.spine03:I.pelvis]).y,on0=(1-sm((o[NQ+10+i*3]-.07)/.13))*(i%2?sm(ri?(uy-.3)/.4:(uy-.72)/.24):sm((uy-.15)/.4)),nn=(this.nw||0)/(this.rw||1),xy=abs(_v.set(1,0,0).applyQuaternion(this.DQ[i%2?I.spine03:I.pelvis]).y),on=mix(on0,(1-sm((o[NQ+10+i*3]-.07)/.13))*sm((.7-xy)/.4)*(uy>0?1:0),nn),F=this.pf||(this.pf=[0,0,0,0]);if(this.rwp<.001)F[i]=0;if(i%2==0&&this.tr.some(t=>t.c=='Nap')){const g=sm(this.nw*3.2),v=F[i];F[i]=max(v+((1-on)-v)*k(6),g);this.round(i,e,f,mix(sm(this.rw*1.6),1,nn)*F[i])}else{F[i]=i%2?F[i]+((1-on)-F[i])*k(ri?12:9):1;if(i%2)e.lerp(f,fw*F[i]);else this.round(i,e,f,fw*F[i])}}
+   if(rl&&i%2)this.plant(i,L,e,rl,dt);
    if(i%2==0)this.knee(i,L,e,dt);
    over=max(over,this.ik(i,e))}
   this.loose(dt);this.apart(dt);this.muscle(dt);this.nape(dt);this.rwp=this.rw||0;this.over=over}
+ // out of a roll the legs do the work, one after the other: the upper front paw swings over and is set down, then the other, and the chest
+ // comes up over them. A paw that is down stays there
+ plant(i,L,e,tr,dt){const{P,Q,gl,mp,gQ}=this,r=tr.rl,top=this.tr[this.tr.length-1],A=top===tr?1:1-sm(top.a),G=this.PL;
+  if(!r.st){const f=P[this.leg[1][0]].y>=P[this.leg[3][0]].y?1:3;r.st=[];r.st[f]=G[0];r.st[4-f]=G[1]}
+  const q=clamp((r.t-r.st[i])/G[2],0,1),x=q*q*q*(q*(q*6-15)+10),K=this.lock[i],cy=cos(this.yaw),sy=sin(this.yaw),f=new V().copy(P[L[4]]);f.y=max(f.y,this.pw0[i].y-.01);r.p[i]=x*A;
+  if(q<=0){e.lerp(f,A);return}
+  for(let k=0;k<5;k++){_q.fromArray(this.B_,mp[L[k]][1]*4).multiply(gQ[L[k]]);Q[L[k]].slerp(_q,x*A);if(k)P[L[k]].copy(gl[L[k]]).applyQuaternion(Q[L[k-1]]).add(P[L[k-1]])}
+  if(!r.at[i]){r.fr=r.fr||[];r.fr[i]=this.toW(f,new V());const z=(tr.go||0)*(1-sm(tr.a))+this.riseR(tr,1)-this.riseR(tr,tr.u),s=(this.ra||0)*.04*(this.rw||0);r.at[i]=this.toW(new V().copy(this.pw0[i]).add(_v.set(s,0,z+G[3])),new V())}
+  const w=r.at[i],dx=w.x-this.x,dz=w.z-this.z,b=new V(dx*cy-dz*sy,this.pw0[i].y,dx*sy+dz*cy).add(_v.copy(gl[L[4]]).applyQuaternion(Q[L[3]])),f0=r.fr[i],fx=f0.x-this.x,fz=f0.z-this.z,g=new V(fx*cy-fz*sy,f0.y,fx*sy+fz*cy).lerp(b,x);g.y+=.05*sin(PI*q)**2;e.lerp(g,A);
+  if(q>=1&&A>.99){const W0=this.toW(_v.fromArray(this.F,NQ+9+i*3).sub(this.rf[i]).multiplyScalar(this.S).add(this.pw0[i]),_v2);K.on=1;K.st=null;K.sx=K.sz=0;K.x=w.x;K.z=w.z;K.ox=w.x-W0.x;K.oz=w.z-W0.z}}
  // on his back nothing holds his legs up: hips fall open, knees and hocks stay bent, wrists flop over, and each leg
  // stretches and folds in its own time with the paw trailing behind. x is outwards, y his own up, z towards his head
- loose(dt){const b=this.bk&&this.rw>.001?this.bk:0,w=this.lsw=(this.lsw||0)+(b-(this.lsw||0))*(1-exp(-dt*(b>(this.lsw||0)?5:4.5)));if(w<.004){this.ls=null;return}const{P,Q,leg,gl,gP,gQ,ix}=this,mr=this.tr.some(t=>t.mir),S=this.ls||(this.ls=leg.map((l,i)=>({ph:[.2,2.1,3.6,5.0][mr?(i+2)%4:i],r:1,rt:0,v:[0,1,2,3].map(()=>({p:null,s:new V()}))}))),
+ loose(dt){const b=this.bk&&this.rw>.001?this.bk:0,w=this.lsw=(this.lsw||0)+(b-(this.lsw||0))*(1-exp(-dt*(b>(this.lsw||0)?5:4.5)));if(w<.004){this.ls=null;return}const{P,Q,leg,gl,gP,gQ,ix}=this,rl=this.tr.find(t=>t.rl)?.rl,mr=this.tr.some(t=>t.mir),S=this.ls||(this.ls=leg.map((l,i)=>({ph:[.2,2.1,3.6,5.0][mr?(i+2)%4:i],r:1,rt:0,v:[0,1,2,3].map(()=>({p:null,s:new V()}))}))),
   down=new V(0,-1,0),FOLD=[[[.80,-.46,.40],[.10,-.62,-.62],[.10,-.80,.50],[.05,-.25,.95]],[[.34,-.34,-.72],[.02,-.72,.62],[-.10,-.30,-.62],[-.06,.45,-.62]]],LONG=[[[.46,-.80,-.22],[.26,-.74,-.62],[.12,-.92,-.30],[.05,-.80,.30]],[[.30,-.66,-.40],[.10,-.96,.18],[.00,-.86,-.30],[.0,-.35,-.80]]];
   for(let i=0;i<4;i++){const L=leg[i],s=S[i],f=i%2,c=Math.sign(gP[L[0]].x)||1,bq=this.DQ[I[f?'spine03':'pelvis']],X=new V(1,0,0).applyQuaternion(bq);
    if((s.rt-=dt)<0){s.rt=.7+R()*1.1;s.to=.55+R()*.75;s.am=R()<.25?.25:.6+R()*.4}s.r+=(s.to-s.r)*(1-exp(-dt*2.5));s.a=(s.a??.5)+((s.am??.6)-(s.a??.5))*(1-exp(-dt*2.5));s.ph+=dt*(f?2.7:2.4)*s.r;const bx=X.y,lean=clamp(-bx*1.9,-1.15,1.15);
@@ -222,7 +241,7 @@ export class Golden extends Dog{
     // each part follows the one above it a little later, and swings past
     const o=s.v[k];if(!o.p)o.p=new V().subVectors(P[L[k+1]],P[L[k]]).normalize();const K=[95,72,52,40][k],D=[14,11.5,9,7.4][k];o.s.addScaledVector(_v.subVectors(t,o.p),K*dt).multiplyScalar(1/(1+D*dt));o.p.addScaledVector(o.s,dt).normalize();
     const base=(d,x)=>{const y=d.clone().normalize(),x1=x.clone().addScaledVector(y,-x.dot(y)).normalize();return new T.Matrix4().makeBasis(x1,y,new V().crossVectors(x1,y))},rd=new V().subVectors(gP[L[k+1]],gP[L[k]]),m=base(o.p,X).multiply(base(rd,new V(1,0,0)).transpose()),q=new Qt().setFromRotationMatrix(m).multiply(gQ[L[k]]);
-    Q[L[k]].slerp(q,sm(w));P[L[k+1]].copy(gl[L[k+1]]).applyQuaternion(Q[L[k]]).add(P[L[k]])}
+    Q[L[k]].slerp(q,sm(w)*(1-(rl?rl.p[i]:0)));P[L[k+1]].copy(gl[L[k+1]]).applyQuaternion(Q[L[k]]).add(P[L[k]])}
    Q[L[4]].copy(Q[L[3]]).multiply(_q.copy(gQ[L[3]]).invert().multiply(gQ[L[4]]))}}
  // and his head has weight: pressed into the grass it follows softly
  nape(dt){const{P,Q,ix,gl,par}=this,w=this.rw||0,b=ix.neck1,h=ix.head,J=this.nj||(this.nj=[new Qt(),new Qt(),0]),pb=par[b],ph=par[h],r0=Q[pb].clone().invert().multiply(Q[b]),r1=Q[ph].clone().invert().multiply(Q[h]);
@@ -230,7 +249,7 @@ export class Golden extends Dog{
   J[0].slerp(r0,kk);J[1].slerp(r1,kk);const c=P[b].clone(),z=Q[pb].clone().multiply(J[0]).multiply(Q[b].clone().invert());for(let i=0;i<this.n;i++)if(this.under(i,b)){P[i].sub(c).applyQuaternion(z).add(c);Q[i].premultiply(z)}
   const c2=P[h].clone(),y=Q[ph].clone().multiply(J[1]).multiply(Q[h].clone().invert());for(let i=0;i<this.n;i++)if(this.under(i,h)){P[i].sub(c2).applyQuaternion(y).add(c2);Q[i].premultiply(y)}}
  // legs never pass through each other, or paws through his face
- apart(dt){const w=this.rw||0,J=this.sepD||(this.sepD=[0,1,2,3].map(()=>new V()));if(w<.001)this.sepM=null;if(w<.001&&!J.some(v=>v.lengthSq()>1e-7))return;const{P,Q,leg,ix}=this,want=[0,1,2,3].map(()=>new V());let tight=[9,9];
+ apart(dt){const w=this.rw||0,J=this.sepD||(this.sepD=[0,1,2,3].map(()=>new V()));if(w<.001)this.sepM=null;if(w<.001&&!J.some(v=>v.lengthSq()>1e-7))return;const{P,Q,leg,ix}=this,rl=this.tr.find(t=>t.rl)?.rl,want=[0,1,2,3].map(()=>new V());let tight=[9,9];
   // nearest points of two bones
   const near=(p1,q1,p2,q2,n)=>{const d1=_v.subVectors(q1,p1),d2=_v2.subVectors(q2,p2),r=_v3.subVectors(p1,p2),a=d1.dot(d1)||1e-9,e=d2.dot(d2)||1e-9,f=d2.dot(r),c=d1.dot(r),b=d1.dot(d2),m=a*e-b*b;let u=m>1e-9?clamp((b*f-c*e)/m,0,1):0,t=(b*u+f)/e;if(t<0){t=0;u=clamp(-c/a,0,1)}else if(t>1){t=1;u=clamp((b-c)/a,0,1)}return n.copy(r).addScaledVector(d1,u).addScaledVector(d2,-t).length()},n=new V();
   if(w>.001){const X_=[leg.map(l=>l.map(b=>P[b].clone()))][0],turn=(i,v)=>{const A=X_[i][0],u=new V().subVectors(X_[i][3],A),z=new Qt().setFromUnitVectors(u.clone().normalize(),u.add(v).normalize());for(let q=1;q<5;q++)X_[i][q].sub(A).applyQuaternion(z).add(A)},push=(i,at,v)=>{const A=X_[i][0],R0=A.distanceTo(X_[i][3]),r=max(.07,at.distanceTo(A));v.multiplyScalar(min(3,R0/r));if(v.length()>.12)v.setLength(.12);turn(i,v)};
@@ -244,12 +263,12 @@ export class Golden extends Dog{
      if(need>.001){const v=thru?bn.negate():bn;push(a,mid,v.clone().multiplyScalar(need*.55));push(b,mid,v.clone().multiplyScalar(-need*.55))}}
     for(let i=0;i<4;i++)for(const[a,b]of[[1,2],[2,4]]){if(i%2){const l=near(X_[i][a],X_[i][b],h,nose,n);if(l<.088&&l>1e-4)push(i,mid.copy(X_[i][a]).lerp(X_[i][b],.5),n.clone().multiplyScalar((.088-l)/l))}if(a==2){const l=near(X_[i][a],X_[i][b],P[ix.spine1],P[ix.chest],n);if(l<.112&&l>1e-4)push(i,mid.copy(X_[i][a]).lerp(X_[i][b],.5),n.clone().multiplyScalar((.112-l)/l))}}}
    for(let i=0;i<4;i++)want[i].subVectors(X_[i][3],P[leg[i][3]])}
-  for(let i=0;i<4;i++){want[i].multiplyScalar(sm(w*1.5));if(want[i].length()>.24)want[i].setLength(.24);J[i].lerp(want[i],1-exp(-dt*mix(34,15,sm((tight[i%2]-.035)/.05))));if(J[i].lengthSq()<1e-8)continue;const L=leg[i],A=P[L[0]],v=new V().subVectors(P[L[3]],A),z=new Qt().setFromUnitVectors(v.clone().normalize(),v.add(J[i]).normalize());for(let q=0;q<5;q++){Q[L[q]].premultiply(z);if(q)P[L[q]].sub(A).applyQuaternion(z).add(A)}}}
+  for(let i=0;i<4;i++){want[i].multiplyScalar(sm(w*1.5));if(want[i].length()>.24)want[i].setLength(.24);J[i].lerp(want[i],1-exp(-dt*mix(34,15,sm((tight[i%2]-.035)/.05))));if(J[i].lengthSq()<1e-8)continue;const L=leg[i],A=P[L[0]],v=new V().subVectors(P[L[3]],A),z=new Qt().setFromUnitVectors(v.clone().normalize(),v.addScaledVector(J[i],1-(rl?rl.p[i]:0)).normalize());for(let q=0;q<5;q++){Q[L[q]].premultiply(z);if(q)P[L[q]].sub(A).applyQuaternion(z).add(A)}}}
  // muscles have a top speed: while he sits, lies, rolls or gets up no joint of a leg may whip round
- muscle(dt){const{P,Q,par,leg}=this,J=this.mj||(this.mj=leg.map(()=>null)),on=(this.mt=this.aw>.01?.4:max(0,(this.mt||0)-dt))>0,w=this.rw||0,rate=(this.aw>.01?1:1+(.4-this.mt)*6)*mix(this.MR?.[0]??600,this.MR?.[1]??380,sm(w*2))*dt/57.3,kk=1-exp(-dt*mix(mix(140,46,sm(min(1,this.aw*5))),16,sm(w*2)));
+ muscle(dt){const{P,Q,par,leg}=this,rl=this.tr.find(t=>t.rl)?.rl,J=this.mj||(this.mj=leg.map(()=>null)),on=(this.mt=this.aw>.01?.4:max(0,(this.mt||0)-dt))>0,w=this.rw||0,rate=(this.aw>.01?1:1+(.4-this.mt)*6)*mix(this.MR?.[0]??600,this.MR?.[1]??380,sm(w*2))*dt/57.3,kk=1-exp(-dt*mix(mix(140,46,sm(min(1,this.aw*5))),16,sm(w*2)));
   for(let i=0;i<4;i++){const L=leg[i],pa=par[L[0]],rel=[],off=[];for(let k=0;k<5;k++){const b=L[k],p=k?L[k-1]:pa;rel.push(Q[p].clone().invert().multiply(Q[b]));off.push(k?P[b].clone().sub(P[p]).applyQuaternion(_q.copy(Q[p]).invert()):null)}
    if(!on||!J[i]){J[i]=rel;continue}
-   for(let k=0;k<5;k++){const a=2*Math.acos(min(1,abs(J[i][k].dot(rel[k])))),st=min(a*kk,rate);J[i][k].slerp(rel[k],a>1e-4?st/a:1);const b=L[k],p=k?L[k-1]:pa;Q[b].copy(Q[p]).multiply(J[i][k]);if(k)P[b].copy(off[k]).applyQuaternion(Q[p]).add(P[p])}}}
+   for(let k=0;k<5;k++){const a=2*Math.acos(min(1,abs(J[i][k].dot(rel[k])))),pl=rl?rl.p[i]:0,st=min(a*kk,rate*(1+.6*min(1,pl*3)));J[i][k].slerp(rel[k],a>1e-4?st/a:1);const b=L[k],p=k?L[k-1]:pa;Q[b].copy(Q[p]).multiply(J[i][k]);if(k)P[b].copy(off[k]).applyQuaternion(Q[p]).add(P[p])}}}
  round(i,e,f,w){const A=this.P[this.leg[i][0]],a=e.sub(A),b=_c.copy(f).sub(A),la=a.length(),lb=b.length(),l=mix(la,lb,w);a.divideScalar(la||1);b.divideScalar(lb||1);_q.setFromUnitVectors(a,b);_q3.identity().slerp(_q,w);a.applyQuaternion(_q3).multiplyScalar(max(l,this.minR||.15)).add(A)}
  // resting on his bottom the back paws tuck in close under the hips: keep the knees pointing forward and up, a little out, never folded under him
  knee(i,L,t,dt){const w0=max(this.lowW||0,this.rw||0),kp=this.kp||(this.kp=[]),mm=kp[i]||(kp[i]={v:new V(),m:0});mm.m=w0>.001?1:mm.m-dt*2.5;if(mm.m<=0){mm.m=0;mm.v.set(0,0,0);return}const{P,Q}=this;{const c=P[L[2]],v=new V().subVectors(P[L[4]],c).normalize(),z=new Qt().setFromUnitVectors(v,new V((i?-1:1)*.06,-.22,1).normalize()),z1=new Qt().slerp(z,(this.lowW||0)*(1-sm((this.nw||0)*3)));for(const b of[L[2],L[3],L[4]]){Q[b].premultiply(z1);if(b!=L[2])P[b].sub(c).applyQuaternion(z1).add(c)}}
