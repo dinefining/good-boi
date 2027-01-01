@@ -121,7 +121,7 @@ export class Golden extends Dog{
  step(dt){if(!this.ready)return super.step(dt);this.t+=dt;const k=r=>1-exp(-r*dt);
   if(this.vt>.03&&!this.up&&this.plan&&this.want_!='stand'&&this.state!='bow')this.act_('stand');
   const busy=!this.up,want=this.vt>.03&&!busy;
-  const tv=want?this.vt*(1+.045*sin(this.t*.83)+.03*sin(this.t*2.17+1)):0,amax=this.zest?(tv>this.v?6:7):tv>this.v?(this.v<.9?2.0:3.0):(this.v>2?4.6:2.6);this.acc+=(clamp((tv-this.v)*6,-amax,amax)-this.acc)*k(11);this.v=max(0,this.v+this.acc*dt);if(!want&&this.v<.04){this.v=0;this.acc=0}
+  const tv=want?this.vt*(1+.045*sin(this.t*.83)+.03*sin(this.t*2.17+1)):0,amax=this.zest?2.8:tv>this.v?(this.v<.9?2.0:3.0):(this.v>2?4.6:2.6);this.acc+=(clamp((tv-this.v)*6,-amax,amax)-this.acc)*k(11);this.v=max(0,this.v+this.acc*dt);if(!want&&this.v<.04){this.v=0;this.acc=0}
   this.mv=want||this.v>.05;this.omf+=((this.mv?this.omt:0)-this.omf)*k(10);this.om+=(this.omf-this.om)*k(9);
   this.yaw+=this.om*dt;this.x+=sin(this.yaw)*this.v*dt;this.z+=cos(this.yaw)*this.v*dt;
   // how much of each gait

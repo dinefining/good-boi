@@ -484,6 +484,6 @@ export class Follow{constructor(d){this.d=d;this.g=0;this.n=0;this.w=0;this.go=f
   if(d.v<.3&&this.g){this.g=0;this.n=0}else if(this.burst&&R>1){this.g=d.v>.5?2:1;this.n=0}else if(want<this.g){this.g=want;this.n=0}else if(want>this.g&&d.v>[.52,1.45][this.g]&&this.n>[.9,1.3][this.g]&&a<[.75,.5][this.g]&&(this.g==0||d.s>.98)){this.g++;this.n=0}
   // the further he has to go, the harder he runs
   let v=[.66,1.65,3.05+.35*sm((R-6)/8)][this.g];
-  v=min(v,.35+Math.sqrt(max(0,2*(this.burst?4.2:1.5)*(R-near))));if(a>.5)v=min(v,mix(v,[.72,1.25,1.75][this.g],sm((a-.5)/.9)));d.vt=v*slow;d.omt=clamp(e*2.05,-1,1)*min(1.75,1.0+d.v*.8);if(this.burst&&a>.48){d.omt=clamp(e*3,-1,1)*3.1;d.vt=min(d.vt,mix(d.vt,1.5,sm((a-.5)/.9)))}if(a<.48)d.omt=e*2.05}
+  v=min(v,.35+Math.sqrt(max(0,2*(this.burst?1.7:1.5)*(R-near))));if(a>.5)v=min(v,mix(v,[.72,1.25,1.75][this.g],sm((a-.5)/.9)));if(this.burst)v=min(v,2);d.vt=v*slow;d.omt=clamp(e*2.05,-1,1)*min(1.75,1.0+d.v*.8);if(this.burst&&a>.48){d.omt=clamp(e*3,-1,1)*1.75;d.vt=min(d.vt,mix(d.vt,.9,sm((a-.5)/.9)))}if(a<.48)d.omt=e*2.05}
 }
 export{SPD};
